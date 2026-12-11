@@ -380,7 +380,7 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     alsoRead: "यह भी पढ़ें",
     publishedAt: "प्रकाशित",
     followUs: "फॉलो करें",
-    byline: "Fastzlive डेस्क",
+    byline: "Fastzlive ",
     newsBreadcrumb: "न्यूज़",
   },
 };
@@ -777,7 +777,6 @@ function NewsImage({
 // ─── Social links (ek jagah define, dono sections reuse) ────────────────────
 const SOCIAL_GROUPS = [
   {
-    title: "Fastzlive.com",
     links: [
       { label: "WhatsApp", href: "https://chat.whatsapp.com/IMG3IepRZXyGLxYeG9QXKH?s=cl&p=a&mlu=4&ilr=4", color: "#25D366", Icon: FaWhatsapp },
       { label: "X (Twitter)", href: "https://x.com/LiveUpdate_", color: "#0f172a", darkColor: "#f8fafc", Icon: RiTwitterXLine },
@@ -1493,8 +1492,8 @@ export default function Home() {
           src="/logo.jpeg"
           alt="Rahul Swami"
           style={{
-            width: 110,
-            height: 110,
+            width: 50,
+            height: 50,
             borderRadius: "70%",
             objectFit: "cover",
             flexShrink: 0,
@@ -1508,17 +1507,16 @@ export default function Home() {
   c={c.text}
   style={{ lineHeight: 1.2 }}
 >
-  Fastzlive.com
+Fastzlive
 </Text>
-          <br />
+          
           <Text
   size="sm"
   c={c.sub}
   style={{ lineHeight: 1.6 }}
 >
-  Fastzlive is a digital news platform dedicated to delivering fast, accurate, and reliable news from 
-  across India and around the world. It covers a wide range of topics, including Breaking News, India, World, Politics, 
-  Haryana, Rajasthan, Business, Technology, Sports, Entertainment, Education, Health, Crime, and Agriculture. (all word news)
+     Breaking News, Trending , Entertainment, sports, Business, police, government, study,  crime, technology, political,
+
 </Text>
         </Box>
       </Group>
