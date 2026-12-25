@@ -72,7 +72,7 @@ import { RiTwitterXLine, RiSlideshow3Fill } from "react-icons/ri";
 import { FaSquareFacebook } from "react-icons/fa6";
 import { BsPinterest } from "react-icons/bs";
 import { SiRumble } from "react-icons/si";
-import { FaMedium } from "react-icons/fa"
+import { FaMedium } from "react-icons/fa";
 import { createClient } from "@base44/sdk";
 import { BsSubstack } from "react-icons/bs";
 
@@ -97,41 +97,28 @@ const BASE44_SOURCES = [
   { appId: "6adadbbcd1a9f75d48aa7328", entity: "News", label: "Source 17" },
 ];
 
-// ⚠️ Is token ko client code me mat rakhein (browser me sabko dikhta hai).
-// Behtar: Next.js API route / server component se fetch karein.
 const PERSONAL_ACCESS_TOKEN = "YOUR_PERSONAL_ACCESS_TOKEN";
-
-// ─── Likes + Comments: SHARED (sabhi visitors ko dikhte hain, lifetime save) ─
-// 1) Base44 me apna app lo (naya ya purana) aur uska appId yahan daalo.
-// 2) Us app me 2 entity banao:
-//      Comment → news_uid (text), name (text), text (text)
-//      Like    → news_uid (text), voter_id (text)
-// 3) Dono entity ke permissions public rakho (Comment: create+read, Like: create+read+delete).
-// appId set nahi hai to sirf local test mode chalega (data sirf usi browser me dikhega).
 const SHARED_APP_ID = "YOUR_SHARED_APP_ID";
 const SHARED_READY = SHARED_APP_ID !== "YOUR_SHARED_APP_ID";
-const POLL_MS = 20000; // news khuli ho to har 20 sec me naye likes/comments laata hai
+const POLL_MS = 20000;
 
-// ─── Comments (lifetime save) ───────────────────────────────────────────────
 const COMMENTS_SOURCE = { appId: SHARED_APP_ID, entity: "Comment" };
 const COMMENTS_REMOTE = SHARED_READY;
 const COMMENTS_LS_KEY = "fastzlive_comments_v1";
 const COMMENT_NAME_KEY = "fastzlive_comment_name";
 
-// ─── Likes (lifetime save) ──────────────────────────────────────────────────
 const LIKES_SOURCE = { appId: SHARED_APP_ID, entity: "Like" };
 const LIKES_REMOTE = SHARED_READY;
 const LIKES_LS_KEY = "fastzlive_likes_v1";
 const VOTER_ID_KEY = "fastzlive_voter_id";
 
-// ─── Brand + Design tokens ──────────────────────────────────────────────────
 const BRAND_NAME = "Fastzlive";
 const ACCENT = "#e30613";
 const BLUE = "#1d5bd8";
 const NAVY = "#0b1220";
 const HEAD_FONT = "'Hind', 'Noto Sans Devanagari', system-ui, sans-serif";
 const BODY_FONT = "'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif";
-const HERO_COUNT = 11; // 4 slider + 2 beech ke cards + 5 popular
+const HERO_COUNT = 11;
 const ITEMS_PER_PAGE = 12;
 
 const NAV_ITEMS = [
@@ -269,7 +256,6 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     topA: "Today's latest news",
     topB: "Trusted news",
     topC: "Every story, for you",
-    
     contact: "Contact us",
     privacy: "Privacy policy",
     epaper: "E-paper",
@@ -278,11 +264,9 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     tagline3: "First to know",
     headline: "Latest news from India & the world",
     headlineSub: "Stay updated every moment",
-    
     emailPlaceholder: "Enter your email...",
     subscribe: "Subscribe",
     subscribed: "Thanks! You are subscribed.",
-    
     promo3: "Always with you",
     comments: "Comments",
     commentName: "Your name",
@@ -347,7 +331,6 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     topA: "आज की ताज़ा खबरें",
     topB: "विश्वसनीय खबरें",
     topC: "हर खबर आप तक",
-   
     privacy: "प्राइवेसी पॉलिसी",
     epaper: "ई-पेपर",
     tagline1: "तेज़ खबरें",
@@ -355,13 +338,9 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     tagline3: "सबसे पहले",
     headline: "देश-दुनिया की ताज़ा खबरें",
     headlineSub: "अब हर पल रहें अपडेट",
-    
-    
     emailPlaceholder: "अपना ईमेल दर्ज करें...",
     subscribe: "सब्सक्राइब करें",
     subscribed: "धन्यवाद! आप सब्सक्राइब हो गए हैं।",
-    
-    
     promo3: "हमेशा आपके साथ",
     comments: "कमेंट्स",
     commentName: "आपका नाम",
@@ -385,7 +364,7 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
   },
 };
 
-// ─── Pure helpers (outside component) ───────────────────────────────────────
+// ─── Pure helpers ───────────────────────────────────────────────────────────
 const SOURCE_BY_APP: Record<string, { appId: string; entity: string; label: string }> = {};
 BASE44_SOURCES.forEach((s) => (SOURCE_BY_APP[s.appId] = s));
 
@@ -409,7 +388,6 @@ function cleanText(input: string): string {
     .trim();
 }
 
-// Sabse lamba text field le lete hain taaki poori news dikhe
 function getRawBody(item: any): string {
   const fields = [item.content, item.body, item.description, item.summary, item.text, item.article, item.details];
   const cleaned = fields
@@ -458,7 +436,6 @@ const getViews = (item: any): string | null => {
   return v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, "") + "K" : String(v);
 };
 
-// text ko chhote tukdon me todta hai (translate API ki limit ke liye)
 function splitChunks(text: string, max = 900): string[] {
   if (text.length <= max) return [text];
   const sentences = text.split(/(?<=[.!?।])\s+/);
@@ -483,9 +460,7 @@ function splitChunks(text: string, max = 900): string[] {
 async function translateText(text: string, targetLang: string): Promise<string> {
   if (!text || targetLang === "en") return text;
   try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(
-      text
-    )}`;
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
     const res = await fetch(url);
     const data = await res.json();
     if (data && data[0]) return data[0].map((x: any) => x[0]).join("");
@@ -495,7 +470,6 @@ async function translateText(text: string, targetLang: string): Promise<string> 
   }
 }
 
-// poora article (paragraph by paragraph) translate
 async function translateLong(text: string, targetLang: string): Promise<string> {
   const paragraphs = text.split(/\n+/).filter((p) => p.trim());
   const out: string[] = [];
@@ -516,16 +490,12 @@ async function getNewsById(appId: string, entity: string, recordId: string) {
   return await base44.entities[entity].get(recordId);
 }
 
-// ─── Shared storage client (comments + likes) ───────────────────────────────
 const sharedClient = (appId: string) =>
   createClient({
     appId,
     headers: { Authorization: `Bearer ${PERSONAL_ACCESS_TOKEN}` },
   });
 
-// ─── Comments helpers ───────────────────────────────────────────────────────
-// Shared mode (SHARED_APP_ID set): sirf Base44 se padhta/likhta hai, fail ho to error aata hai.
-// Local mode (SHARED_APP_ID set nahi): sirf test ke liye, data usi browser me rehta hai.
 const commentTime = (cm: any): number => {
   const d = new Date(cm?.created_date || cm?.createdAt || cm?.date || 0).getTime();
   return isNaN(d) ? 0 : d;
@@ -539,7 +509,6 @@ function readLocalComments(): Record<string, any[]> {
   }
 }
 
-// null = shared load fail hua (purana data screen par rehne do)
 async function loadComments(newsUid: string): Promise<any[] | null> {
   if (COMMENTS_REMOTE) {
     try {
@@ -581,8 +550,6 @@ async function saveComment(newsUid: string, name: string, text: string): Promise
   return rec;
 }
 
-// ─── Likes helpers ──────────────────────────────────────────────────────────
-// Har browser ki ek anonymous voter id (ek browser se ek hi like count hota hai)
 function getVoterId(): string {
   try {
     let id = localStorage.getItem(VOTER_ID_KEY);
@@ -612,7 +579,6 @@ function writeLocalLikes(all: Record<string, any[]>) {
   }
 }
 
-// null = shared load fail hua (purana data screen par rehne do)
 async function loadLikes(newsUid: string): Promise<any[] | null> {
   if (LIKES_REMOTE) {
     try {
@@ -657,7 +623,6 @@ async function removeLike(newsUid: string, rec: any): Promise<void> {
   writeLocalLikes(all);
 }
 
-// Sabhi news ke like / comment count (feed list me dikhane ke liye)
 type CountsMap = { likes: Record<string, number>; comments: Record<string, number> };
 
 async function loadAllCounts(): Promise<CountsMap | null> {
@@ -694,7 +659,6 @@ async function loadAllCounts(): Promise<CountsMap | null> {
   }
 }
 
-// ─── Image with letter fallback ─────────────────────────────────────────────
 const LETTER_COLORS = [
   ["#e30613", "#7a0010"],
   ["#1d4ed8", "#172554"],
@@ -774,15 +738,16 @@ function NewsImage({
   );
 }
 
-// ─── Social links (ek jagah define, dono sections reuse) ────────────────────
+// ─── FIXED: Social links with proper title for both groups ──────────────────
 const SOCIAL_GROUPS = [
   {
+    title: "Fastzlive Official",
     links: [
       { label: "WhatsApp", href: "https://chat.whatsapp.com/IMG3IepRZXyGLxYeG9QXKH?s=cl&p=a&mlu=4&ilr=4", color: "#25D366", Icon: FaWhatsapp },
       { label: "X (Twitter)", href: "https://x.com/LiveUpdate_", color: "#0f172a", darkColor: "#f8fafc", Icon: RiTwitterXLine },
       { label: "YouTube", href: "https://www.youtube.com/@Fastzlive", color: "#FF0000", Icon: FaYoutube },
       { label: "Facebook 2", href: "https://www.facebook.com/share/19DnvapDcU/", color: "#1877F2", Icon: FaSquareFacebook },
-      { label: "Rumble", href: "https://rumble.com/user/Fastzlive", color: "#FF0000", Icon: SiRumble  },
+      { label: "Rumble", href: "https://rumble.com/user/Fastzlive", color: "#FF0000", Icon: SiRumble },
     ],
   },
   {
@@ -809,7 +774,6 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
-  // Default Hindi (image ke hisaab se). English chahiye to "en" kar dein.
   const [selectedLang, setSelectedLang] = useState("hi");
   const [translatedCache, setTranslatedCache] = useState<Record<string, { title: string; desc: string }>>({});
   const [bodyCache, setBodyCache] = useState<Record<string, string>>({});
@@ -834,25 +798,21 @@ export default function Home() {
   const [subscribed, setSubscribed] = useState(false);
   const feedRef = useRef<HTMLDivElement | null>(null);
 
-  // Comments state
   const [comments, setComments] = useState<any[]>([]);
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [commentName, setCommentName] = useState("");
   const [commentText, setCommentText] = useState("");
   const [posting, setPosting] = useState(false);
 
-  // Likes state
   const [likes, setLikes] = useState<any[]>([]);
   const [likesLoading, setLikesLoading] = useState(false);
   const [liking, setLiking] = useState(false);
   const [voterId, setVoterId] = useState("");
 
-  // Shared: action error + sabhi news ke counts + busy flag (auto-refresh ke liye)
   const [actionError, setActionError] = useState(false);
   const [counts, setCounts] = useState<CountsMap>({ likes: {}, comments: {} });
   const busyRef = useRef(false);
 
-  // ─── Theme ────────────────────────────────────────────────────────────────
   const c = {
     bg: isDarkMode ? "#0b1018" : "#f3f4f7",
     card: isDarkMode ? "#141b27" : "#ffffff",
@@ -868,7 +828,6 @@ export default function Home() {
 
   const t = (key: string) => UI_TRANSLATIONS[selectedLang]?.[key] || UI_TRANSLATIONS.en[key] || key;
 
-  // ─── Init: theme + url + clock ────────────────────────────────────────────
   useEffect(() => {
     const saved = localStorage.getItem("liveupdate_dark_mode");
     if (saved !== null) setIsDarkMode(saved === "true");
@@ -904,7 +863,6 @@ export default function Home() {
     });
   };
 
-  // ─── Fetch news ───────────────────────────────────────────────────────────
   useEffect(() => {
     async function fetchAllNews() {
       try {
@@ -939,7 +897,6 @@ export default function Home() {
     fetchAllNews();
   }, []);
 
-  // ?id= se news open
   useEffect(() => {
     if (!urlId || news.length === 0) return;
     if (selectedNews && String(selectedNews.id || selectedNews._id) === String(urlId)) return;
@@ -992,7 +949,6 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // reading progress (detail view)
   useEffect(() => {
     if (!selectedNews) {
       setProgress(0);
@@ -1008,7 +964,6 @@ export default function Home() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [selectedNews]);
 
-  // ─── Comments: saved name + load per news (auto-refresh) ──────────────────
   useEffect(() => {
     try {
       const saved = localStorage.getItem(COMMENT_NAME_KEY);
@@ -1035,7 +990,6 @@ export default function Home() {
       .finally(() => {
         if (!cancelled) setCommentsLoading(false);
       });
-    // dusre visitors ke naye comments bhi dikhte rahein
     const timer = setInterval(() => {
       if (busyRef.current) return;
       loadComments(uid).then((list) => {
@@ -1074,7 +1028,6 @@ export default function Home() {
     }
   };
 
-  // ─── Likes: voter id + load per news (auto-refresh) ───────────────────────
   useEffect(() => {
     setVoterId(getVoterId());
   }, []);
@@ -1094,7 +1047,6 @@ export default function Home() {
       .finally(() => {
         if (!cancelled) setLikesLoading(false);
       });
-    // dusre visitors ke naye likes bhi dikhte rahein
     const timer = setInterval(() => {
       if (busyRef.current) return;
       loadLikes(uid).then((list) => {
@@ -1107,7 +1059,6 @@ export default function Home() {
     };
   }, [selectedNews]);
 
-  // ek voter = ek like (duplicate records ko ek hi ginte hain)
   const likeCount = new Set(likes.map((l) => l.voter_id || l.id)).size;
   const myLike = voterId ? likes.find((l) => l.voter_id === voterId) : undefined;
   const isLiked = !!myLike;
@@ -1135,7 +1086,6 @@ export default function Home() {
     }
   };
 
-  // ─── Feed list ke liye sabhi news ke like/comment counts ──────────────────
   const detailOpen = !!selectedNews;
   useEffect(() => {
     if (detailOpen) return;
@@ -1152,7 +1102,6 @@ export default function Home() {
     };
   }, [detailOpen]);
 
-  // ─── Weather ──────────────────────────────────────────────────────────────
   const fetchWeather = async (city: (typeof WEATHER_CITIES)[0]) => {
     try {
       setWeatherLoading(true);
@@ -1176,7 +1125,6 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [selectedCity]);
 
-  // ─── Text getters (translation aware) ─────────────────────────────────────
   const getTitle = (item: any) => {
     const raw = getRawTitle(item);
     if (selectedLang === "en") return raw;
@@ -1219,7 +1167,6 @@ export default function Home() {
 
   const cityLabel = (city: (typeof WEATHER_CITIES)[0]) => (selectedLang === "hi" ? `${city.hi}, ${city.state}` : city.name);
 
-  // ─── Derived lists ────────────────────────────────────────────────────────
   const q = searchQuery.trim().toLowerCase();
   const filteredNews = news.filter((item) => {
     const okCat = activeCategory === "all" || getCategoryKey(item) === activeCategory;
@@ -1249,14 +1196,12 @@ export default function Home() {
   const tickerItems = news.slice(0, 10);
   const trending = news.slice(0, 6);
 
-  // hero auto slide
   useEffect(() => {
     if (carousel.length < 2) return;
     const id = setInterval(() => setHeroIdx((i) => i + 1), 6000);
     return () => clearInterval(id);
   }, [carousel.length]);
 
-  // jo items screen par dikhte hain, unhi ko translate karo
   const visibleIds = [
     ...(showMain ? [...carousel, ...midItems, ...popularItems] : []),
     ...(showSections ? [...deshItems, ...entItems] : []),
@@ -1295,7 +1240,6 @@ export default function Home() {
     };
   }, [selectedLang, visibleIds, news]);
 
-  // Detail: poora article translate
   useEffect(() => {
     if (!selectedNews || selectedLang === "en") return;
     const key = getUid(selectedNews) + "_" + selectedLang;
@@ -1320,19 +1264,14 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedNews, selectedLang]);
 
-  // ─── Weather helpers ──────────────────────────────────────────────────────
   const getWeatherText = (code: number) => {
     const info = WEATHER_CODES[code] || { en: "Unknown", hi: "अज्ञात", icon: "🌡️" };
     return selectedLang === "hi" ? info.hi : info.en;
   };
   const getWeatherIcon = (code: number) => WEATHER_CODES[code]?.icon || "🌡️";
 
-  // ─── Share ────────────────────────────────────────────────────────────────
   const shareUrl = () => (typeof window !== "undefined" ? window.location.href : "");
 
-  // Link copy karne par IMAGE + LINK dono copy hote hain
-  // - WhatsApp / Gmail / Docs me paste karne par image + title + link (rich HTML)
-  // - Plain text jagah (notes, chat input) me paste karne par title + image URL + link
   const copyLink = async () => {
     const url = shareUrl();
     const title = selectedNews ? getTitle(selectedNews) : BRAND_NAME;
@@ -1393,7 +1332,6 @@ export default function Home() {
     },
   });
 
-  // ─── Global CSS ───────────────────────────────────────────────────────────
   const globalCss = `
     @import url('https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Dancing+Script:wght@600;700&display=swap');
     .fz-root { font-family: ${BODY_FONT}; }
@@ -1440,7 +1378,6 @@ export default function Home() {
     }
   `;
 
-  // ─── Small render helpers (functions, taaki input focus na tute) ──────────
   const metaLine = (item: any) => {
     const uid = getUid(item);
     const lc = counts.likes[uid] || 0;
@@ -1472,9 +1409,7 @@ export default function Home() {
     );
   };
 
-  // CEO block: public/ceo.jpeg + naam (sirf read more / detail page me)
   const CeoBadge = ({ compact = false }: { compact?: boolean }) => {
-    const size = compact ? 30 : 56;
     return (
       <Group
         gap={compact ? 8 : 14}
@@ -1501,29 +1436,17 @@ export default function Home() {
           }}
         />
         <Box style={{ minWidth: 0 }}>
-         <Text
-  size={compact ? "2xl" : "xl"}
-  fw={900}
-  c={c.text}
-  style={{ lineHeight: 1.2 }}
->
-Fastzlive
-</Text>
-          
-          <Text
-  size="sm"
-  c={c.sub}
-  style={{ lineHeight: 1.6 }}
->
-     Breaking News, Trending , Entertainment, sports, Business, police, government, study,  crime, technology, political,
-
-</Text>
+          <Text size={compact ? "2xl" : "xl"} fw={900} c={c.text} style={{ lineHeight: 1.2 }}>
+            Fastzlive
+          </Text>
+          <Text size="sm" c={c.sub} style={{ lineHeight: 1.6 }}>
+            Breaking News, Trending , Entertainment, sports, Business, police, government, study, crime, technology, political,
+          </Text>
         </Box>
       </Group>
     );
   };
 
-  // Section header (red slanted tab + line + "और खबरें")
   const sectionHeader = (Icon: any, title: string, onMore?: () => void) => (
     <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
       <div
@@ -1570,7 +1493,6 @@ Fastzlive
     </span>
   );
 
-  // ─── Top utility bar ──────────────────────────────────────────────────────
   const renderTopBar = () => {
     const sep = <span style={{ opacity: 0.35 }}>|</span>;
     const timeStr = now ? now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }).toUpperCase() : "";
@@ -1638,15 +1560,12 @@ Fastzlive
                 </a>
               ))}
             </Group>
-
-           
           </Group>
         </Container>
       </Box>
     );
   };
 
-  // ─── Logo header ──────────────────────────────────────────────────────────
   const renderLogoHeader = () => (
     <Box bg={c.header} style={{ position: "relative", overflow: "hidden" }}>
       <Container size={1500} px="md" py={14}>
@@ -1723,7 +1642,6 @@ Fastzlive
     </Box>
   );
 
-  // ─── Nav bar ──────────────────────────────────────────────────────────────
   const renderNav = () => (
     <Box bg={c.header} pb={10}>
       <Container size={1500} px="md">
@@ -1868,7 +1786,6 @@ Fastzlive
     );
   };
 
-  // Round colored share icons (news24 style) — detail page top
   const renderShareCircles = () => {
     const text = encodeURIComponent(selectedNews ? getTitle(selectedNews) : BRAND_NAME);
     const url = encodeURIComponent(shareUrl());
@@ -1907,7 +1824,6 @@ Fastzlive
     );
   };
 
-  // Like button (plain function) — shared, lifetime save + count
   const renderLike = () => (
     <Stack gap={6}>
       <Group gap={10} wrap="nowrap">
@@ -1928,15 +1844,9 @@ Fastzlive
           {t("saveFailed")}
         </Text>
       )}
-      {!SHARED_READY && process.env.NODE_ENV !== "production" && (
-        <Text size="xs" c="orange">
-          .
-        </Text>
-      )}
     </Stack>
   );
 
-  // Comments section (plain function, taaki typing me input focus na tute)
   const renderComments = () => (
     <Box mt={44} id="comments">
       <Group gap={8} mb="md" wrap="nowrap">
@@ -2045,17 +1955,20 @@ Fastzlive
     </Box>
   );
 
+  // ─── FIXED SocialCard: uses g.title || "social" as key ────────────────────
   const SocialCard = () => (
     <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
       <Text className="fz-head" fw={700} size="lg" c={c.text} mb="sm">
         {t("follow")}
       </Text>
       <Stack gap="md">
-        {SOCIAL_GROUPS.map((g) => (
-          <Box key={g.title}>
-            <Text size="sm" fw={600} c={c.sub} mb={8}>
-              {g.title}
-            </Text>
+        {SOCIAL_GROUPS.map((g, gi) => (
+          <Box key={g.title || `social-${gi}`}>
+            {g.title && (
+              <Text size="sm" fw={600} c={c.sub} mb={8}>
+                {g.title}
+              </Text>
+            )}
             <SimpleGrid cols={4} spacing="xs">
               {g.links.map(({ label, href, color, darkColor, Icon }) => (
                 <a
@@ -2087,7 +2000,6 @@ Fastzlive
     </Paper>
   );
 
-  // ─── States: loading / error ──────────────────────────────────────────────
   if (loading) {
     return (
       <Center h="100vh" bg={c.bg}>
@@ -2112,7 +2024,7 @@ Fastzlive
     );
   }
 
-  // ═══════════════════════ DETAIL VIEW (news24 style) ════════════════════════
+  // ═══════════════════════ DETAIL VIEW ═══════════════════════════════════════
   if (selectedNews) {
     const item = selectedNews;
     const body = getFullBody(item);
@@ -2124,12 +2036,10 @@ Fastzlive
     const catLabel = CAT_LABELS[getCategoryKey(item)]?.[selectedLang === "hi" ? "hi" : "en"] || badgeText(item);
     const timeStr = getItemDate(item).toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit", hour12: true }).toUpperCase();
 
-    // "यह भी पढ़ें" blocks between paragraphs
     const alsoRead: Record<number, any> = {};
     if (related[0] && paragraphs.length > 0) alsoRead[Math.min(1, paragraphs.length - 1)] = related[0];
     if (related[1] && paragraphs.length > 3) alsoRead[3] = related[1];
 
-    // pehle paragraph ka pehla vakya bold
     const renderPara = (p: string, i: number) => {
       if (i === 0) {
         const m = p.match(/^(.{15,160}?[:।.!?])(\s|$)/);
@@ -2171,11 +2081,9 @@ Fastzlive
         {renderNav()}
 
         <Container size={1400} px="md" py={{ base: 16, md: 24 }}>
-          <Grid >
-            {/* ═══ MAIN ARTICLE ═══ */}
+          <Grid>
             <Grid.Col span={{ base: 12, lg: 8.5 }}>
               <Box style={{ background: c.card, border: `1px solid ${c.border}`, borderRadius: 10, padding: "20px 22px" }}>
-                {/* Breadcrumb */}
                 <Group gap={6} wrap="wrap" mb="sm" style={{ fontSize: 12.5, color: c.sub }}>
                   <UnstyledButton onClick={() => goCategory("all")} style={{ color: c.sub, fontSize: 12.5, display: "flex", alignItems: "center", gap: 4 }}>
                     <IconHome size={14} /> {t("home")}
@@ -2196,7 +2104,6 @@ Fastzlive
 
                 <Divider color={c.border} mb="md" />
 
-                {/* Headline */}
                 <Title
                   order={1}
                   className="fz-head"
@@ -2206,7 +2113,6 @@ Fastzlive
                   {getTitle(item)}
                 </Title>
 
-                {/* Lede / sub-heading */}
                 {lede && (
                   <Text className="fz-head" mb="md" style={{ fontSize: 17, lineHeight: 1.65, color: c.sub }}>
                     {lede}
@@ -2214,7 +2120,6 @@ Fastzlive
                   </Text>
                 )}
 
-                {/* Author row */}
                 <Group justify="space-between" align="center" wrap="wrap" gap="sm" mb="md">
                   <Group gap={10} wrap="nowrap">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -2265,7 +2170,6 @@ Fastzlive
                   </Group>
                 </Group>
 
-                {/* Featured image + caption */}
                 <Box mb={6} style={{ borderRadius: 6, overflow: "hidden" }}>
                   <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} ratio="16 / 9" radius={6} letterSize="clamp(4rem, 14vw, 9rem)" />
                 </Box>
@@ -2273,7 +2177,6 @@ Fastzlive
                   {getTitle(item)} · {fmtDate(item)}
                 </Text>
 
-                {/* Share circles + like */}
                 <Group justify="space-between" align="center" wrap="wrap" gap="sm" mb="lg">
                   {renderShareCircles()}
                   {renderLike()}
@@ -2288,7 +2191,6 @@ Fastzlive
                   </Group>
                 )}
 
-                {/* Article body with "यह भी पढ़ें" inserts */}
                 <Box>
                   {paragraphs.map((p, i) => (
                     <Box key={i}>
@@ -2330,7 +2232,6 @@ Fastzlive
                   ))}
                 </Box>
 
-                {/* CEO — news ke neeche (sirf read more me) */}
                 <Box my="lg">
                   <CeoBadge />
                 </Box>
@@ -2354,7 +2255,6 @@ Fastzlive
                 <Divider my="xl" color={c.border} />
                 <ShareRow />
 
-                {/* Comments — sabhi visitors ko dikhte hain + count */}
                 {renderComments()}
 
                 {related.length > 0 && (
@@ -2393,11 +2293,9 @@ Fastzlive
               </Box>
             </Grid.Col>
 
-            {/* ═══ SIDEBAR ═══ */}
             <Grid.Col span={{ base: 12, lg: 3.5 }}>
               <div className="fz-side-sticky">
                 <Stack gap="md">
-                  {/* ताज़ा खबरें */}
                   <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
                     <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 22, lineHeight: 1.2 }}>
                       {t("latestNews")}
@@ -2440,7 +2338,6 @@ Fastzlive
                     </Stack>
                   </Paper>
 
-                  {/* आपके काम की खबरें */}
                   <Box
                     style={{
                       background: "linear-gradient(160deg, #10246b 0%, #0b1a52 100%)",
@@ -2486,13 +2383,8 @@ Fastzlive
 
   // ═══════════════════════ HOME VIEW ═════════════════════════════════════════
 
-  // Hero (slider)
   const renderHero = () => {
     if (!heroItem) return null;
-    const stop = (fn: () => void) => (e: React.MouseEvent) => {
-      e.stopPropagation();
-      fn();
-    };
     return (
       <article
         {...clickable(heroItem)}
@@ -2544,595 +2436,469 @@ Fastzlive
             style={{
               fontSize: "clamp(1.5rem, 3vw, 2.5rem)",
               fontWeight: 800,
-              lineHeight: 1.22,
-              margin: "0 0 10px",
-              color: "#fff",
-              display: "-webkit-box",
-              WebkitLineClamp: 3,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
+              lineHeight: 1.2,
+              margin: 0,
+              textShadow: "0 2px 12px rgba(0,0,0,0.6)",
             }}
           >
             {getTitle(heroItem)}
           </h2>
-          <Text size="sm" c="gray.2" lineClamp={3} mb={12} className="fz-head" style={{ maxWidth: "64ch", fontSize: 16, lineHeight: 1.5 }}>
-            {getExcerpt(heroItem)}
-          </Text>
-          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-            <div>
-              {redPill(t("readFull"), { marginBottom: 12 })}
-              <div style={{ display: "flex", gap: 18, fontSize: 12.5, color: "#d6dde8", alignItems: "center" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                  <IconCalendar size={14} /> {fmtDate(heroItem)}
-                </span>
-                <span>{heroItem._source || BRAND_NAME}</span>
-              </div>
-            </div>
-            {carousel.length > 1 && (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                {carousel.map((_, i) => (
-                  <span
-                    key={i}
-                    onClick={stop(() => setHeroIdx(i))}
-                    style={{
-                      width: i === heroIdx % carousel.length ? 24 : 9,
-                      height: 8,
-                      borderRadius: 999,
-                      background: i === heroIdx % carousel.length ? ACCENT : "rgba(255,255,255,.7)",
-                      cursor: "pointer",
-                      transition: "width .2s",
-                    }}
-                  />
-                ))}
-                <button
-                  type="button"
-                  aria-label="Previous"
-                  onClick={stop(() => setHeroIdx((i) => (i - 1 + carousel.length * 100) % (carousel.length * 100)))}
-                  style={arrowBtn}
-                >
-                  <IconChevronLeft size={16} />
-                </button>
-                <button type="button" aria-label="Next" onClick={stop(() => setHeroIdx((i) => i + 1))} style={arrowBtn}>
-                  <IconChevronRight size={16} />
-                </button>
-              </div>
-            )}
-          </div>
+          <p
+            className="fz-head"
+            style={{
+              margin: "8px 0 0",
+              fontSize: "clamp(0.9rem, 1.5vw, 1.1rem)",
+              lineHeight: 1.5,
+              color: "rgba(255,255,255,0.86)",
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
+          >
+            {getExcerpt(heroItem).replace(/\n+/g, " ").slice(0, 160)}
+          </p>
+          <Group gap={12} mt={10} wrap="wrap">
+            <Text size="xs" style={{ color: "rgba(255,255,255,0.75)" }}>
+              {fmtDate(heroItem)} · {getTimeAgo(heroItem)}
+            </Text>
+          </Group>
         </div>
       </article>
     );
   };
 
-  // Beech wale cards
-  const renderMidCard = (item: any, breaking: boolean) => (
-    <Paper key={getUid(item)} {...clickable(item)} className="fz-click" p={8} radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-      <div style={{ display: "flex", gap: 12 }}>
-        <div style={{ width: 130, flexShrink: 0 }}>
-          <div style={{ position: "relative" }}>
-            <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} ratio={breaking ? "3 / 4" : "1 / 1"} radius={4} letterSize={44} />
-            <span
-              className="fz-head"
-              style={{ position: "absolute", top: 0, left: 0, background: ACCENT, color: "#fff", fontSize: 12.5, fontWeight: 700, padding: "3px 10px" }}
-            >
-              {badgeText(item)}
-            </span>
-          </div>
-          <div style={{ fontSize: 11.5, color: c.sub, marginTop: 8, display: "flex", alignItems: "center", gap: 5 }}>
-            <IconCalendar size={13} /> {fmtDate(item)}
-          </div>
-        </div>
-        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-          {breaking && (
-            <span
-              style={{
-                alignSelf: "flex-start",
-                background: ACCENT,
-                color: "#fff",
-                fontSize: 12,
-                fontWeight: 700,
-                padding: "3px 10px",
-                borderRadius: 4,
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                marginBottom: 8,
-              }}
-            >
-              <IconBolt size={13} fill="#fff" /> {t("breakingChip")}
-            </span>
-          )}
-          <h3
-            className="fz-head fz-hl"
-            style={{
-              fontSize: 19,
-              fontWeight: 800,
-              lineHeight: 1.3,
-              margin: "0 0 8px",
-              color: c.text,
-              display: "-webkit-box",
-              WebkitLineClamp: 3,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-            }}
-          >
-            {getTitle(item)}
-          </h3>
-          <Text size="xs" c={c.sub} lineClamp={breaking ? 5 : 2} style={{ lineHeight: 1.6 }}>
-            {getExcerpt(item)}
-          </Text>
-          <div style={{ marginTop: "auto", paddingTop: 10 }}>{redPill(t("readMore"), { padding: "5px 18px" })}</div>
-        </div>
-      </div>
-    </Paper>
-  );
-
-  // Popular list
-  const renderPopular = () => (
-    <Paper radius="md" withBorder bg={c.card} style={{ borderColor: c.border, overflow: "hidden" }}>
-      <div
-        className="fz-slant-r"
-        style={{
-          background: ACCENT,
-          color: "#fff",
-          padding: "9px 14px",
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          fontFamily: HEAD_FONT,
-          fontWeight: 700,
-          fontSize: 20,
-        }}
-      >
-        <IconFlame size={22} fill="#fff" /> {t("popular")}
-      </div>
-      <div style={{ padding: "6px 10px 10px" }}>
-        {popularItems.map((item, i) => {
-          const views = getViews(item);
-          return (
-            <div key={getUid(item)}>
-              {i > 0 && <Divider color={c.border} />}
-              <div {...clickable(item)} className="fz-click" style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 0" }}>
-                <span
-                  style={{
-                    width: 24,
-                    height: 24,
-                    borderRadius: "50%",
-                    background: ACCENT,
-                    color: "#fff",
-                    fontWeight: 800,
-                    fontSize: 12,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                    boxShadow: `0 0 0 2px ${c.card}, 0 0 0 3px ${ACCENT}`,
-                  }}
-                >
-                  {i + 1}
-                </span>
-                <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} w={62} h={58} radius={4} letterSize={24} />
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div
-                    className="fz-head fz-hl"
-                    style={{
-                      fontSize: 15,
-                      fontWeight: 700,
-                      lineHeight: 1.3,
-                      color: c.text,
-                      display: "-webkit-box",
-                      WebkitLineClamp: 3,
-                      WebkitBoxOrient: "vertical",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {getTitle(item)}
-                  </div>
-                  <div style={{ fontSize: 11.5, color: c.sub, marginTop: 3, display: "flex", alignItems: "center", gap: 5 }}>
-                    {views ? (
-                      <>
-                        <IconEye size={13} /> {views}
-                      </>
-                    ) : (
-                      getTimeAgo(item)
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-        <UnstyledButton
-          onClick={() => feedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          style={{
-            width: "100%",
-            textAlign: "center",
-            background: c.input,
-            borderRadius: 999,
-            padding: "8px 0",
-            marginTop: 6,
-            fontWeight: 700,
-            fontSize: 13,
-            color: c.text,
-          }}
-        >
-          {t("morePopular")} →
-        </UnstyledButton>
-      </div>
-    </Paper>
-  );
-
-  // Newsletter
- 
-  // Promo banner
- 
-
-  // Desh-videsh + manoranjan
-  const renderSectionCard = (item: any) => (
-    <Paper key={getUid(item)} {...clickable(item)} className="fz-click" p={6} radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-      <div style={{ position: "relative" }}>
-        <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} ratio="16 / 10" radius={4} letterSize={40} />
-        <span
-          className="fz-head"
-          style={{ position: "absolute", left: 0, bottom: 0, background: ACCENT, color: "#fff", fontSize: 12, fontWeight: 700, padding: "2px 10px" }}
-        >
-          {badgeText(item)}
-        </span>
-      </div>
-      <div
-        className="fz-head fz-hl"
-        style={{
-          fontSize: 16,
-          fontWeight: 700,
-          lineHeight: 1.35,
-          color: c.text,
-          margin: "8px 2px 6px",
-          display: "-webkit-box",
-          WebkitLineClamp: 3,
-          WebkitBoxOrient: "vertical",
-          overflow: "hidden",
-        }}
-      >
-        {getTitle(item)}
-      </div>
-      <div style={{ color: ACCENT, fontWeight: 700, fontSize: 13, margin: "0 2px 4px", display: "flex", alignItems: "center", gap: 4 }}>
-        {t("fullNews")} <IconArrowRight size={14} />
-      </div>
-    </Paper>
-  );
-
-  const today = now ? now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
-
   return (
     <Box className="fz-root" bg={c.bg} style={{ minHeight: "100vh" }}>
       <style>{globalCss}</style>
-
       {renderTopBar()}
       {renderLogoHeader()}
       {renderNav()}
 
-      {/* Breaking ticker */}
-      {tickerItems.length > 0 && (
-        <Box bg={c.header} pb={12}>
-          <Container size={1500} px="md">
-            <div style={{ display: "flex", alignItems: "stretch", background: isDarkMode ? "#1a1015" : "#fff1f1", border: `1px solid ${c.border}`, borderRadius: 6, overflow: "hidden" }}>
-              <div
-                className="fz-slant"
-                style={{
-                  background: ACCENT,
-                  color: "#fff",
-                  padding: "9px 30px 9px 14px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  fontWeight: 800,
-                  fontSize: 17,
-                  flexShrink: 0,
-                  position: "relative",
-                  zIndex: 2,
-                }}
-              >
-                <IconBolt size={20} fill="#fff" /> {t("breaking")}
-              </div>
-              <div style={{ overflow: "hidden", flex: 1, display: "flex", alignItems: "center" }}>
-                <div className="fz-ticker">
-                  {[...tickerItems, ...tickerItems].map((n, i) => (
-                    <UnstyledButton
-                      key={getUid(n) + i}
-                      onClick={() => selectNews(n)}
-                      className="fz-head"
-                      style={{ padding: "8px 24px", whiteSpace: "nowrap", color: c.text, fontSize: 16, fontWeight: 600, display: "flex", alignItems: "center", gap: 16 }}
-                    >
-                      <span style={{ width: 6, height: 6, borderRadius: "50%", background: ACCENT, flexShrink: 0 }} />
-                      {getTitle(n)}
-                    </UnstyledButton>
-                  ))}
-                </div>
-              </div>
-              <UnstyledButton
-                onClick={() => feedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                style={{
-                  background: "#0a0a0a",
-                  color: "#fff",
-                  fontSize: 13,
-                  fontWeight: 700,
-                  padding: "0 16px",
-                  margin: 6,
-                  borderRadius: 4,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 6,
-                  flexShrink: 0,
-                }}
-              >
-                {t("moreStories")} <IconArrowRight size={15} />
-              </UnstyledButton>
-            </div>
-          </Container>
-        </Box>
-      )}
-
-      <Container size={1500} px="md" py={{ base: 14, md: 20 }}>
-        {/* ═══ MAIN DESIGN GRID ═══ */}
-        {showMain && (
-          <div className="fz-main">
-            {/* Column 1: hero + desh-videsh */}
-            <div className="fz-col">
-              {renderHero()}
-              {showSections && deshItems.length > 0 && (
-                <Paper p="sm" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-                  {sectionHeader(IconWorld, t("countryWorld"), () => goCategory("india"))}
-                  <SimpleGrid cols={{ base: 2, sm: 4 }} spacing={8}>
-                    {deshItems.map(renderSectionCard)}
-                  </SimpleGrid>
-                </Paper>
-              )}
-            </div>
-
-            {/* Column 2: 2 cards + manoranjan */}
-            <div className="fz-col">
-              {midItems.map((item, i) => renderMidCard(item, i === 0))}
-              {showSections && entItems.length > 0 && (
-                <Paper p="sm" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-                  {sectionHeader(IconMovie, t("entertainment"), () => goCategory("entertainment"))}
-                  <SimpleGrid cols={2} spacing={8}>
-                    {entItems.map(renderSectionCard)}
-                  </SimpleGrid>
-                </Paper>
-              )}
-            </div>
-
-            {/* Column 3: popular + newsletter + promo */}
-            <div className="fz-col fz-col3">
-              {renderPopular()}
-              <div className="fz-col">
-               
-                
+      <Container size={1500} px="md" py={{ base: 14, md: 22 }}>
+        {tickerItems.length > 0 && (
+          <Box
+            mb="md"
+            style={{
+              background: c.card,
+              border: `1px solid ${c.border}`,
+              borderRadius: 8,
+              display: "flex",
+              alignItems: "center",
+              overflow: "hidden",
+            }}
+          >
+            <span
+              className="fz-head"
+              style={{
+                background: ACCENT,
+                color: "#fff",
+                padding: "8px 16px",
+                fontWeight: 700,
+                fontSize: 14,
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+              }}
+            >
+              {t("breaking")}
+            </span>
+            <div style={{ overflow: "hidden", flex: 1 }}>
+              <div className="fz-ticker" style={{ padding: "8px 0" }}>
+                {[...tickerItems, ...tickerItems].map((item, i) => (
+                  <span
+                    key={i}
+                    {...clickable(item)}
+                    className="fz-click"
+                    style={{
+                      color: c.text,
+                      fontSize: 14,
+                      fontWeight: 600,
+                      padding: "0 26px",
+                      whiteSpace: "nowrap",
+                      display: "inline-block",
+                    }}
+                  >
+                    {getTitle(item)}
+                  </span>
+                ))}
               </div>
             </div>
-          </div>
+          </Box>
         )}
 
-        {/* ═══ FEED + SIDEBAR ═══ */}
-        <Grid mt={showMain ? 28 : 0}>
-          <Grid.Col span={{ base: 12, lg: 8 }}>
-            <Box ref={feedRef}>
-              
+        <div className="fz-main">
+          <div className="fz-col">
+            {showMain && renderHero()}
 
-              {filteredNews.length === 0 ? (
-                <Center py={60}>
-                  <Text c={c.sub}>{t("noNews")}</Text>
-                </Center>
-              ) : (
-                <Stack gap={0}>
-                  {pageItems.map((item, idx) => (
-                    <Box key={getUid(item)}>
-                      {idx > 0 && <Divider my={18} color={c.border} />}
-                      <article {...clickable(item)} className="fz-click fz-row">
-                        <div className="fz-row-img">
-                          <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} ratio="3 / 2" radius={10} letterSize={48} />
-                        </div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <Group gap={8} mb={6}>
-                            <Badge size="sm" variant="light" color="red" tt="none">
-                              {badgeText(item)}
-                            </Badge>
-                            {item._source && (
-                              <Text size="xs" c={c.sub}>
-                                {item._source}
-                              </Text>
-                            )}
-                          </Group>
-                          <h3
-                            className="fz-head fz-hl"
-                            style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.3, margin: "0 0 6px", color: c.text }}
-                          >
-                            {getTitle(item)}
-                          </h3>
-                          <Text size="sm" c={c.sub} lineClamp={3} mb={8} style={{ lineHeight: 1.6, maxWidth: "70ch" }}>
-                            {getExcerpt(item)}
-                          </Text>
-                          {metaLine(item)}
-                        </div>
-                      </article>
-                    </Box>
-                  ))}
-                </Stack>
-              )}
-
-              {feedItems.length > ITEMS_PER_PAGE && (
-                <Group justify="center" mt="xl" mb="md" className="fz-pg">
-                  <Pagination
-                    total={totalPages}
-                    value={currentPage}
-                    onChange={(p) => {
-                      setCurrentPage(p);
-                      feedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                    color="red"
+            {showMain && midItems.length > 0 && (
+              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                {midItems.map((item) => (
+                  <Paper
+                    key={getUid(item)}
+                    {...clickable(item)}
+                    className="fz-click"
+                    p="md"
                     radius="md"
-                    withEdges
-                    siblings={1}
-                    boundaries={1}
-                  />
-                </Group>
-              )}
-            </Box>
-          </Grid.Col>
-
-          {/* ═══ SIDEBAR ═══ */}
-          <Grid.Col span={{ base: 12, lg: 4 }}>
-            <Stack gap="md">
-              {/* Weather */}
-              <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-                <Group justify="space-between" mb="sm">
-                  <Group gap={6}>
-                    <IconCloud size={18} color={ACCENT} />
-                    <Text className="fz-head" fw={700} c={c.text} style={{ fontSize: 17 }}>
-                      {t("weather")}
+                    withBorder
+                    bg={c.card}
+                    style={{ borderColor: c.border }}
+                  >
+                    <Text className="fz-hl fz-head" fw={700} lineClamp={3} c={c.text} style={{ fontSize: 17, lineHeight: 1.4 }}>
+                      {getTitle(item)}
                     </Text>
-                  </Group>
-                  {lastWeatherUpdate && (
-                    <Text size="xs" c={c.sub}>
-                      {t("updated")}: {lastWeatherUpdate.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
-                    </Text>
-                  )}
-                </Group>
+                    <Box mt={8}>{metaLine(item)}</Box>
+                  </Paper>
+                ))}
+              </SimpleGrid>
+            )}
 
-                <Select
-                  placeholder={t("selectCity")}
-                  data={WEATHER_CITIES.map((x) => ({ value: x.name, label: `${x.name} (${x.state})` }))}
-                  value={selectedCity.name}
-                  onChange={(val) => {
-                    const city = WEATHER_CITIES.find((x) => x.name === val);
-                    if (city) setSelectedCity(city);
-                  }}
-                  allowDeselect={false}
-                  size="xs"
-                  radius="md"
-                  mb="md"
-                  styles={{ input: { background: c.input, color: c.text, borderColor: c.border } }}
-                />
+            {feedItems.length > 0 && (
+              <Stack gap="md" ref={feedRef}>
+                {pageItems.map((item) => (
+                  <Paper
+                    key={getUid(item)}
+                    {...clickable(item)}
+                    className="fz-click"
+                    p="md"
+                    radius="md"
+                    withBorder
+                    bg={c.card}
+                    style={{ borderColor: c.border }}
+                  >
+                    <div className="fz-row">
+                      <div className="fz-row-img">
+                        <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} ratio="16 / 10" radius={8} letterSize="clamp(1.5rem, 4vw, 2.5rem)" />
+                      </div>
+                      <Box style={{ minWidth: 0, flex: 1 }}>
+                        <Text size="xs" fw={700} c={ACCENT} mb={4}>
+                          {badgeText(item)}
+                        </Text>
+                        <Text className="fz-hl fz-head" fw={700} lineClamp={3} c={c.text} style={{ fontSize: 19, lineHeight: 1.4 }}>
+                          {getTitle(item)}
+                        </Text>
+                        <Text size="sm" c={c.sub} mt={6} lineClamp={2} style={{ lineHeight: 1.6 }}>
+                          {getExcerpt(item).replace(/\n+/g, " ").slice(0, 140)}
+                        </Text>
+                        <Box mt={10}>{metaLine(item)}</Box>
+                      </Box>
+                    </div>
+                  </Paper>
+                ))}
+              </Stack>
+            )}
 
-                {weatherLoading && !weatherData ? (
-                  <Center py="md">
-                    <Loader size="sm" color={ACCENT} />
-                  </Center>
-                ) : weatherData ? (
-                  <Box>
-                    <Group justify="space-between" align="flex-start" mb="xs">
-                      <Box>
-                        <Group gap={4} mb={2}>
-                          <IconMapPin size={13} color={c.sub} />
-                          <Text size="xs" c={c.sub}>
-                            {selectedCity.name}
-                          </Text>
-                        </Group>
-                        <Text className="fz-head" fw={700} style={{ fontSize: 44, lineHeight: 1 }} c={c.text}>
-                          {Math.round(weatherData.temperature_2m)}°
-                        </Text>
-                        <Text size="sm" c={c.sub} mt={2}>
-                          {t("feelLike")} {Math.round(weatherData.apparent_temperature)}°
-                        </Text>
-                      </Box>
-                      <Box ta="right">
-                        <Text style={{ fontSize: 44, lineHeight: 1 }}>{getWeatherIcon(weatherData.weather_code)}</Text>
-                        <Text size="sm" fw={600} c={c.text} mt={4}>
-                          {getWeatherText(weatherData.weather_code)}
-                        </Text>
-                      </Box>
-                    </Group>
-                    <Divider my="sm" color={c.border} />
-                    <Group grow>
-                      <Box ta="center">
-                        <IconDroplet size={16} color="#38bdf8" />
-                        <Text size="xs" c={c.sub}>
-                          {t("humidity")}
-                        </Text>
-                        <Text size="sm" fw={700} c={c.text}>
-                          {weatherData.relative_humidity_2m}%
-                        </Text>
-                      </Box>
-                      <Box ta="center">
-                        <IconWind size={16} color="#94a3b8" />
-                        <Text size="xs" c={c.sub}>
-                          {t("wind")}
-                        </Text>
-                        <Text size="sm" fw={700} c={c.text}>
-                          {Math.round(weatherData.wind_speed_10m)} km/h
-                        </Text>
-                      </Box>
-                    </Group>
-                  </Box>
-                ) : (
-                  <Text size="sm" c={c.sub} ta="center">
-                    Weather data unavailable
-                  </Text>
-                )}
+            {filteredNews.length === 0 && (
+              <Paper p="xl" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+                <Text c={c.sub} ta="center">
+                  {t("noNews")}
+                </Text>
               </Paper>
+            )}
 
-              {/* Trending */}
-              <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-                <Group gap={6} mb="md">
-                  <IconTrendingUp size={18} color={ACCENT} />
-                  <Text className="fz-head" fw={700} c={c.text} style={{ fontSize: 17 }}>
-                    {t("topNews")}
-                  </Text>
-                </Group>
-                <Stack gap="sm">
-                  {trending.map((item, i) => (
-                    <Box key={getUid(item)}>
-                      <Group wrap="nowrap" gap="sm" align="flex-start" {...clickable(item)} className="fz-click">
-                        <Text className="fz-head" fw={700} c={ACCENT} style={{ fontSize: 26, lineHeight: 1, minWidth: 22 }}>
-                          {i + 1}
-                        </Text>
+            {totalPages > 1 && (
+              <Center mt="lg">
+                <Pagination
+                  className="fz-pg"
+                  total={totalPages}
+                  value={currentPage}
+                  onChange={(p) => {
+                    setCurrentPage(p);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  radius="md"
+                />
+              </Center>
+            )}
+
+            {showSections && deshItems.length > 0 && (
+              <Box mt="lg">
+                {sectionHeader(IconFlag, t("countryWorld"), () => goCategory("india"))}
+                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                  {deshItems.map((item) => (
+                    <Paper
+                      key={getUid(item)}
+                      {...clickable(item)}
+                      className="fz-click"
+                      p="sm"
+                      radius="md"
+                      withBorder
+                      bg={c.card}
+                      style={{ borderColor: c.border }}
+                    >
+                      <Group wrap="nowrap" gap="sm" align="flex-start">
+                        <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} w={110} h={84} radius={8} letterSize={30} />
                         <Box style={{ minWidth: 0 }}>
-                          <Text className="fz-hl" fw={500} lineClamp={3} c={c.text} style={{ lineHeight: 1.4, fontSize: 14 }}>
+                          <Text className="fz-hl fz-head" fw={600} lineClamp={3} c={c.text} style={{ fontSize: 15.5, lineHeight: 1.4 }}>
                             {getTitle(item)}
                           </Text>
-                          <Text size="xs" c={c.sub} mt={2}>
+                          <Text size="xs" c={c.sub} mt={4}>
                             {getTimeAgo(item)}
                           </Text>
                         </Box>
                       </Group>
-                      {i < trending.length - 1 && <Divider mt="sm" color={c.border} />}
-                    </Box>
+                    </Paper>
                   ))}
-                </Stack>
-              </Paper>
+                </SimpleGrid>
+              </Box>
+            )}
 
-              <SocialCard />
-            </Stack>
-          </Grid.Col>
-        </Grid>
+            {showSections && entItems.length > 0 && (
+              <Box mt="lg">
+                {sectionHeader(IconMovie, t("entertainment"), () => goCategory("entertainment"))}
+                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                  {entItems.map((item) => (
+                    <Paper
+                      key={getUid(item)}
+                      {...clickable(item)}
+                      className="fz-click"
+                      p="sm"
+                      radius="md"
+                      withBorder
+                      bg={c.card}
+                      style={{ borderColor: c.border }}
+                    >
+                      <Group wrap="nowrap" gap="sm" align="flex-start">
+                        <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} w={110} h={84} radius={8} letterSize={30} />
+                        <Box style={{ minWidth: 0 }}>
+                          <Text className="fz-hl fz-head" fw={600} lineClamp={3} c={c.text} style={{ fontSize: 15.5, lineHeight: 1.4 }}>
+                            {getTitle(item)}
+                          </Text>
+                          <Text size="xs" c={c.sub} mt={4}>
+                            {getTimeAgo(item)}
+                          </Text>
+                        </Box>
+                      </Group>
+                    </Paper>
+                  ))}
+                </SimpleGrid>
+              </Box>
+            )}
+          </div>
+
+          <div className="fz-col">
+            <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+              <Group gap={8} mb="sm">
+                <IconTrendingUp size={20} color={ACCENT} />
+                <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 20 }}>
+                  {t("popular")}
+                </Text>
+              </Group>
+              <Stack gap={0}>
+                {popularItems.map((item, i) => (
+                  <Box key={getUid(item)}>
+                    {i > 0 && <Divider color={c.border} />}
+                    <Group {...clickable(item)} className="fz-click" wrap="nowrap" gap={10} align="flex-start" py={10}>
+                      <Text className="fz-head" fw={800} c={ACCENT} style={{ fontSize: 22, lineHeight: 1.2, flexShrink: 0 }}>
+                        {i + 1}
+                      </Text>
+                      <Box style={{ minWidth: 0 }}>
+                        <Text className="fz-hl fz-head" fw={600} lineClamp={3} c={c.text} style={{ fontSize: 14.5, lineHeight: 1.4 }}>
+                          {getTitle(item)}
+                        </Text>
+                        <Text size="xs" c={c.sub} mt={4}>
+                          {getTimeAgo(item)}
+                        </Text>
+                      </Box>
+                    </Group>
+                  </Box>
+                ))}
+              </Stack>
+            </Paper>
+
+            <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+              <Group justify="space-between" mb="sm">
+                <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 18 }}>
+                  {t("weather")}
+                </Text>
+                <IconCloud size={22} color={ACCENT} />
+              </Group>
+              {weatherLoading && !weatherData ? (
+                <Center py="md">
+                  <Loader size="sm" color={ACCENT} />
+                </Center>
+              ) : weatherData ? (
+                <>
+                  <Group gap={12} mb="sm" wrap="nowrap">
+                    <span style={{ fontSize: 42 }}>{getWeatherIcon(weatherData.weather_code)}</span>
+                    <Box>
+                      <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 32, lineHeight: 1 }}>
+                        {Math.round(weatherData.temperature_2m)}°C
+                      </Text>
+                      <Text size="sm" c={c.sub}>
+                        {getWeatherText(weatherData.weather_code)}
+                      </Text>
+                    </Box>
+                  </Group>
+                  <SimpleGrid cols={2} spacing="xs">
+                    <Group gap={6} wrap="nowrap">
+                      <IconDroplet size={16} color={BLUE} />
+                      <Text size="xs" c={c.sub}>
+                        {t("humidity")}: {weatherData.relative_humidity_2m}%
+                      </Text>
+                    </Group>
+                    <Group gap={6} wrap="nowrap">
+                      <IconWind size={16} color={BLUE} />
+                      <Text size="xs" c={c.sub}>
+                        {t("wind")}: {Math.round(weatherData.wind_speed_10m)} km/h
+                      </Text>
+                    </Group>
+                    <Group gap={6} wrap="nowrap">
+                      <IconMapPin size={16} color={ACCENT} />
+                      <Text size="xs" c={c.sub}>
+                        {t("feelLike")}: {Math.round(weatherData.apparent_temperature)}°C
+                      </Text>
+                    </Group>
+                    <Group gap={6} wrap="nowrap">
+                      <IconClock size={16} color={c.sub} />
+                      <Text size="xs" c={c.sub}>
+                        {t("updated")}:{" "}
+                        {lastWeatherUpdate
+                          ? lastWeatherUpdate.toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" })
+                          : "--"}
+                      </Text>
+                    </Group>
+                  </SimpleGrid>
+                  <Text size="xs" c={c.sub} mt={8}>
+                    {cityLabel(selectedCity)}
+                  </Text>
+                </>
+              ) : (
+                <Text size="sm" c={c.sub}>
+                  --
+                </Text>
+              )}
+            </Paper>
+
+            <SocialCard />
+          </div>
+
+          <div className="fz-col fz-col3">
+            <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+              <Group gap={8} mb="sm">
+                <IconFlame size={20} color={ACCENT} />
+                <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 19 }}>
+                  {t("topNews")}
+                </Text>
+              </Group>
+              <Stack gap={0}>
+                {trending.map((item, i) => (
+                  <Box key={getUid(item)}>
+                    {i > 0 && <Divider color={c.border} />}
+                    <Group {...clickable(item)} className="fz-click" wrap="nowrap" gap={10} align="flex-start" py={10}>
+                      <Box style={{ minWidth: 0, flex: 1 }}>
+                        <Text className="fz-hl fz-head" fw={600} lineClamp={3} c={c.text} style={{ fontSize: 14, lineHeight: 1.4 }}>
+                          {getTitle(item)}
+                        </Text>
+                        <Text size="xs" c={c.sub} mt={4}>
+                          {getTimeAgo(item)}
+                        </Text>
+                      </Box>
+                      <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} w={64} h={54} radius={4} letterSize={22} />
+                    </Group>
+                  </Box>
+                ))}
+              </Stack>
+            </Paper>
+
+            <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+              <Group gap={8} mb="sm">
+                <IconMail size={20} color={ACCENT} />
+                <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 18 }}>
+                  {t("subscribe")}
+                </Text>
+              </Group>
+              {subscribed ? (
+                <Text size="sm" c="green" fw={600}>
+                  {t("subscribed")}
+                </Text>
+              ) : (
+                <>
+                  <TextInput
+                    placeholder={t("emailPlaceholder")}
+                    value={email}
+                    onChange={(e) => setEmail(e.currentTarget.value)}
+                    radius="sm"
+                    mb={8}
+                    styles={{ input: { background: c.input, color: c.text, borderColor: c.border } }}
+                  />
+                  <Button
+                    fullWidth
+                    color="red"
+                    radius="sm"
+                    leftSection={<IconSend size={16} />}
+                    onClick={() => {
+                      if (email.trim()) setSubscribed(true);
+                    }}
+                  >
+                    {t("subscribe")}
+                  </Button>
+                </>
+              )}
+            </Paper>
+          </div>
+        </div>
+
+        <Box component="footer" mt={40} pt="xl" pb="xl" style={{ borderTop: `1px solid ${c.border}` }}>
+          <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="lg">
+            <Box>
+              <div className="fz-head" style={{ fontSize: 26, fontWeight: 800, color: c.text }}>
+                Fastz<span style={{ color: ACCENT }}>live</span>
+              </div>
+              <Text size="sm" c={c.sub} mt={6} style={{ lineHeight: 1.6 }}>
+                {t("headline")}
+              </Text>
+            </Box>
+            <Box>
+              <Text fw={700} c={c.text} mb={8}>
+                {t("menu")}
+              </Text>
+              <Stack gap={6}>
+                {NAV_ITEMS.slice(0, 5).map(({ key, en, hi }) => (
+                  <UnstyledButton key={key} onClick={() => goCategory(key)} style={{ color: c.sub, fontSize: 14, textAlign: "left" }}>
+                    {selectedLang === "hi" ? hi : en}
+                  </UnstyledButton>
+                ))}
+              </Stack>
+            </Box>
+            <Box>
+              <Text fw={700} c={c.text} mb={8}>
+                {t("follow")}
+              </Text>
+              <Group gap={8} wrap="wrap">
+                {SOCIAL_GROUPS[0].links.map(({ label, href, Icon, color }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: "50%",
+                      background: c.input,
+                      color,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Icon size={18} />
+                  </a>
+                ))}
+              </Group>
+            </Box>
+            <Box>
+              <Text fw={700} c={c.text} mb={8}>
+                {t("contact")}
+              </Text>
+              <Text size="sm" c={c.sub}>
+                {BRAND_NAME} · {t("tagline1")} · {t("tagline2")}
+              </Text>
+            </Box>
+          </SimpleGrid>
+        </Box>
       </Container>
-
-      {/* Footer */}
-      <Box bg={c.ink} c="white" mt={30}>
-        <Container size={1500} px="md" py="lg">
-          <Group justify="space-between" gap="md">
-            <Text className="fz-head" fw={800} style={{ fontSize: 22, letterSpacing: -0.8 }}>
-              Fastz<span style={{ color: ACCENT }}>live</span>
-            </Text>
-            <Text size="xs" c="gray.5">
-              {today} · © {new Date().getFullYear()} {BRAND_NAME}
-            </Text>
-          </Group>
-        </Container>
-      </Box>
     </Box>
   );
 }
-
-// Hero slider ke arrow buttons ka style
-const arrowBtn: CSSProperties = {
-  width: 30,
-  height: 30,
-  borderRadius: "50%",
-  border: "1.5px solid rgba(255,255,255,.85)",
-  background: "rgba(0,0,0,.25)",
-  color: "#fff",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  cursor: "pointer",
-};
