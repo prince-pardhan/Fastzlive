@@ -14,7 +14,7 @@ const inter = Inter({
   display: "swap",
 });
 
-const SITE_URL = "https://fastzlive.com";
+const SITE_URL = "https://www.fastzlive.com";
 const ADSENSE_ID = "ca-pub-5756627572619910";
 
 export const metadata: Metadata = {
@@ -173,7 +173,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="hi">
       <head>
         <ColorSchemeScript />
 
@@ -195,7 +195,7 @@ export default function RootLayout({
           {children}
         </MantineProvider>
 
-        {/* Google AdSense */}
+        {/* Google AdSense Code Snippet */}
         <Script
           id="google-adsense"
           async
