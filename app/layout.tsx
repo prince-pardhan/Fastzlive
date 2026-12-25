@@ -177,7 +177,7 @@ export default function RootLayout({
       <head>
         <ColorSchemeScript />
 
-        {/* Google AdSense Account Verification */}
+        {/* Google AdSense Verification */}
         <meta
           name="google-adsense-account"
           content={ADSENSE_ID}
@@ -195,7 +195,7 @@ export default function RootLayout({
           {children}
         </MantineProvider>
 
-        {/* Google AdSense Script */}
+        {/* Google AdSense */}
         <Script
           id="google-adsense"
           async
