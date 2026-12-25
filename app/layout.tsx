@@ -5,6 +5,7 @@ import {
   ColorSchemeScript,
 } from "@mantine/core";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
@@ -14,6 +15,7 @@ const inter = Inter({
 });
 
 const SITE_URL = "https://fastzlive.com";
+const ADSENSE_ID = "ca-pub-5756627572619910";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -31,7 +33,6 @@ export const metadata: Metadata = {
   keywords: [
     "Fastzlive",
     "Fastzlive.com",
-    "https://www.fastzlive.com/",
     "Fastzlive News",
     "Fastzlive Hindi News",
     "breaking news",
@@ -55,7 +56,6 @@ export const metadata: Metadata = {
     "India breaking news",
     "live Hindi news",
     "top news headlines",
-    "today breaking news",
     "current affairs",
     "government news",
     "election news",
@@ -69,8 +69,6 @@ export const metadata: Metadata = {
     "Delhi news",
     "Punjab news",
     "Uttar Pradesh news",
-    "Rajasthan breaking news",
-    "Haryana breaking news",
     "Sirsa news",
     "Indian politics",
     "stock market news",
@@ -79,7 +77,6 @@ export const metadata: Metadata = {
     "science news",
     "AI news",
     "mobile technology news",
-    "automobile news",
     "cricket news",
     "football news",
     "IPL news",
@@ -93,72 +90,16 @@ export const metadata: Metadata = {
     "crop news",
     "mandi rates",
     "monsoon updates",
-    "India weather updates",
-    "breaking headlines India",
-    "daily news updates",
-    "latest national headlines",
-    "reliable news updates",
     "online news India",
-    "Fastzlive",
-    "Fastzlive.com",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive ",
-    "Fastzlive",
-    "Fastzlive.com",
-    "Fastzlive News",
-    "Fastzlive Hindi News",
     "Fastzlive Breaking News",
     "Fastzlive India",
     "Fastzlive Live News",
     "Fastzlive Latest News",
-    "Fastzlive News Today",
-    "Fastzlive Online News",
     "Fastzlive Headlines",
-    "Fastzlive News Updates",
-    "Fastzlive National News",
-    "Fastzlive World News",
     "Fastzlive Haryana News",
     "Fastzlive Rajasthan News",
-    "Fastzlive Politics News",
-    "Fastzlive Sports News",
-    "Fastzlive Technology News",
-    "Fastzlive Agriculture News",
-    "Fastzlive News Portal",
     "Fastzlive Digital News",
-    "Fastzlive Breaking Headlines",
-    "Fastzlive Daily Headlines",
-    "Fastzlive India Updates",
-    "Fastzlive Latest Headlines",
     "Fastzlive Hindi Samachar",
-    "Fastzlive National Headlines",
-    "Fastzlive International News",
-    "Fastzlive Local News",
-    "Fastzlive Sirsa News",
-    "Fastzlive Haryana Samachar",
-    "Fastzlive Rajasthan Samachar",
-    "Fastzlive Education Updates",
-    "Fastzlive Business Updates",
-    "Fastzlive Entertainment Updates",
-    "Fastzlive Cricket Updates",
-    "Fastzlive Weather Updates",
-    "Fastzlive Farmer News",
-    "Fastzlive Online Samachar",
   ],
 
   authors: [{ name: "Fastzlive" }],
@@ -239,7 +180,7 @@ export default function RootLayout({
         {/* Google AdSense Account Verification */}
         <meta
           name="google-adsense-account"
-          content="ca-pub-5422038841401226"
+          content={ADSENSE_ID}
         />
 
         {/* Bing Webmaster Verification */}
@@ -253,6 +194,15 @@ export default function RootLayout({
         <MantineProvider defaultColorScheme="light">
           {children}
         </MantineProvider>
+
+        {/* Google AdSense Script */}
+        <Script
+          id="google-adsense"
+          async
+          strategy="afterInteractive"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ID}`}
+          crossOrigin="anonymous"
+        />
       </body>
     </html>
   );
