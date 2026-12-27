@@ -7,7 +7,6 @@ import {
   Group,
   Text,
   Title,
-  Badge,
   Stack,
   SimpleGrid,
   Divider,
@@ -22,7 +21,6 @@ import {
   UnstyledButton,
   Paper,
   Menu,
-  Select,
   Pagination,
   useMantineColorScheme,
 } from "@mantine/core";
@@ -30,19 +28,14 @@ import {
   IconSearch,
   IconSun,
   IconMoon,
-  IconCloud,
   IconChevronLeft,
   IconChevronRight,
   IconChevronDown,
   IconLanguage,
-  IconMapPin,
-  IconWind,
-  IconDroplet,
   IconClock,
   IconLink,
   IconCheck,
   IconExternalLink,
-  IconTrendingUp,
   IconCalendar,
   IconMenu2,
   IconHome,
@@ -56,25 +49,27 @@ import {
   IconAlertTriangle,
   IconCpu,
   IconLeaf,
-  IconBolt,
-  IconFlame,
   IconStar,
   IconArrowRight,
-  IconMail,
   IconSend,
-  IconEye,
   IconX,
   IconMessageCircle,
   IconHeart,
+  IconEye,
+  IconMapPin,
+  IconPlayerPlay,
+  IconCloud,
+  IconWind,
+  IconDroplet,
 } from "@tabler/icons-react";
 import { FaWhatsapp, FaYoutube, FaBloggerB, FaFacebookF, FaTelegramPlane } from "react-icons/fa";
 import { RiTwitterXLine, RiSlideshow3Fill } from "react-icons/ri";
 import { FaSquareFacebook } from "react-icons/fa6";
-import { BsPinterest } from "react-icons/bs";
+import { BsPinterest, BsSubstack } from "react-icons/bs";
 import { SiRumble } from "react-icons/si";
 import { FaMedium } from "react-icons/fa";
 import { createClient } from "@base44/sdk";
-import { BsSubstack } from "react-icons/bs";
+import { FaSquareWhatsapp } from "react-icons/fa6";
 
 // ─── Base44 sources ─────────────────────────────────────────────────────────
 const BASE44_SOURCES = [
@@ -287,6 +282,27 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     followUs: "Follow us",
     byline: "Fastzlive Desk",
     newsBreadcrumb: "News",
+    mainHeadline: "कांग्रेस के सड़क हादसा, निरुपति से लौट रहे नी श्रद्धालुओं की मौत",
+    bigNews: "बड़ी खबरें",
+    topNewsHi: "टॉप न्यूज़",
+    latestNewsHi: "लेटेस्ट वीडियो",
+    moreNewsHi: "और खबरें",
+    rashifal: "आज का राशिफल",
+    
+    khabar: "खबर",
+    deshVidesh: "देश-विदेश",
+    pollution: "प्रदूषण से मौत का खतरा",
+    pollutionSub: "दिल्ली में बढ़ते प्रदूषण से लोगों को सांस की बीमारी, सरकार पर बढ़ा दबाव",
+    weatherDelhi: "दिल्ली",
+    weatherMumbai: "मुंबई",
+    weatherJaipur: "जयपुर",
+    weatherLucknow: "लखनऊ",
+    temp: "तापमान",
+    online: "ऑनलाइन",
+    readMoreNews: "और पढ़ें",
+    newsUpdate: "न्यूज़ अपडेट",
+    newsletter: "न्यूज़लेटर",
+    emailPlaceholderHi: "अपना ईमेल दर्ज करें...",
   },
   hi: {
     loading: "सभी स्रोतों से समाचार लोड हो रहे हैं...",
@@ -359,8 +375,29 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     alsoRead: "यह भी पढ़ें",
     publishedAt: "प्रकाशित",
     followUs: "फॉलो करें",
-    byline: "Fastzlive ",
+    byline: "Fastzlive",
     newsBreadcrumb: "न्यूज़",
+    mainHeadline: "कांग्रेस के सड़क हादसा, निरुपति से लौट रहे नी श्रद्धालुओं की मौत",
+    bigNews: "बड़ी खबरें",
+    topNewsHi: "टॉप न्यूज़",
+    latestNewsHi: "लेटेस्ट वीडियो",
+    moreNewsHi: "और खबरें",
+    rashifal: "आज का राशिफल",
+    
+    khabar: "खबर",
+    deshVidesh: "देश-विदेश",
+    pollution: "प्रदूषण से मौत का खतरा",
+    pollutionSub: "दिल्ली में बढ़ते प्रदूषण से लोगों को सांस की बीमारी, सरकार पर बढ़ा दबाव",
+    weatherDelhi: "दिल्ली",
+    weatherMumbai: "मुंबई",
+    weatherJaipur: "जयपुर",
+    weatherLucknow: "लखनऊ",
+    temp: "तापमान",
+    online: "ऑनलाइन",
+    readMoreNews: "और पढ़ें",
+    newsUpdate: "न्यूज़ अपडेट",
+    newsletter: "न्यूज़लेटर",
+    emailPlaceholderHi: "अपना ईमेल दर्ज करें...",
   },
 };
 
@@ -428,12 +465,6 @@ const getCategoryKey = (item: any) => {
 const getBadge = (item: any) => {
   const raw = (item.category || item.badge || item.tag || item.type || "News").toString().trim();
   return raw.charAt(0).toUpperCase() + raw.slice(1);
-};
-
-const getViews = (item: any): string | null => {
-  const v = Number(item.views ?? item.view_count ?? item.views_count);
-  if (!v || isNaN(v)) return null;
-  return v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, "") + "K" : String(v);
 };
 
 function splitChunks(text: string, max = 900): string[] {
@@ -738,16 +769,21 @@ function NewsImage({
   );
 }
 
-// ─── FIXED: Social links with proper title for both groups ──────────────────
 const SOCIAL_GROUPS = [
   {
     title: "Fastzlive Official",
     links: [
-      { label: "WhatsApp", href: "https://chat.whatsapp.com/IMG3IepRZXyGLxYeG9QXKH?s=cl&p=a&mlu=4&ilr=4", color: "#25D366", Icon: FaWhatsapp },
+      { label: "WhatsApp", href: "https://whatsapp.com/channel/0029VbFdR5mJJhzSXcOFW43i", color: "#25D366", Icon: FaWhatsapp },
       { label: "X (Twitter)", href: "https://x.com/LiveUpdate_", color: "#0f172a", darkColor: "#f8fafc", Icon: RiTwitterXLine },
       { label: "YouTube", href: "https://www.youtube.com/@Fastzlive", color: "#FF0000", Icon: FaYoutube },
       { label: "Facebook 2", href: "https://www.facebook.com/share/19DnvapDcU/", color: "#1877F2", Icon: FaSquareFacebook },
       { label: "Rumble", href: "https://rumble.com/user/Fastzlive", color: "#FF0000", Icon: SiRumble },
+       { label: "Support", href: "https://buymeacoffee.com/srk016361w", color: "#f59e0b", Icon: RiSlideshow3Fill },
+      { label: "Blogger", href: "https://fastzlive.blogspot.com/", color: "#16a34a", Icon: FaBloggerB },
+      { label: "Pinterest", href: "https://in.pinterest.com/Fastzlive/_profile/", color: "#E60023", Icon: BsPinterest },
+      { label: "Facebook", href: "https://www.facebook.com/share/19eNsgpE4H/", color: "#1877F2", Icon: FaFacebookF },
+      { label: "Medium", href: "https://medium.com/@liveu5440", color: "#1877F2", Icon: FaMedium },
+      { label: "Substack", href: "https://substack.com/@fastzlive", color: "#1877F2", Icon: BsSubstack },
     ],
   },
   {
@@ -1195,6 +1231,7 @@ export default function Home() {
   const entItems = news.filter((n) => getCategoryKey(n) === "entertainment").slice(0, 2);
   const tickerItems = news.slice(0, 10);
   const trending = news.slice(0, 6);
+  const videoItems = news.slice(0, 4);
 
   useEffect(() => {
     if (carousel.length < 2) return;
@@ -1208,6 +1245,7 @@ export default function Home() {
     ...pageItems,
     ...tickerItems,
     ...trending,
+    ...videoItems,
   ]
     .map(getUid)
     .join("|");
@@ -1353,10 +1391,10 @@ export default function Home() {
     .fz-slant { clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
     .fz-slant-r { clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 0 100%); }
     .fz-banner { clip-path: polygon(7% 0, 100% 0, 100% 100%, 0 100%); }
-    .fz-main { display: grid; grid-template-columns: 2fr 1fr 0.85fr; gap: 14px; align-items: start; }
+    .fz-main { display: grid; grid-template-columns: 1.15fr 1.5fr 0.95fr; gap: 14px; align-items: start; }
     .fz-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     @media (max-width: 1200px) {
-      .fz-main { grid-template-columns: 1.5fr 1fr; }
+      .fz-main { grid-template-columns: 1fr 1fr; }
       .fz-col3 { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 800px) {
@@ -1376,6 +1414,16 @@ export default function Home() {
     @media (prefers-reduced-motion: reduce) {
       .fz-ticker { animation: none; }
     }
+    .fz-promo { background: linear-gradient(180deg, #0b2a6b 0%, #061a45 100%); color: #fff; border-radius: 10px; padding: 16px; }
+    .fz-promo-title { font-family: ${HEAD_FONT}; font-weight: 800; font-size: 22px; line-height: 1.25; }
+    .fz-promo-pill { display: inline-flex; align-items: center; gap: 6px; background: ${ACCENT}; color: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 14px; margin-top: 12px; }
+    .fz-section-tab { background: ${ACCENT}; color: #fff; padding: 5px 16px; border-radius: 4px; font-family: ${HEAD_FONT}; font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; gap: 6px; }
+    .fz-rashifal { background: radial-gradient(circle at 30% 20%, #1e3a8a, #0b1220); color: #fff; border-radius: 10px; padding: 16px; text-align: center; }
+    .fz-video-thumb { position: relative; border-radius: 8px; overflow: hidden; }
+    .fz-video-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.65), transparent 60%); }
+    .fz-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: rgba(227,6,19,.92); display: flex; align-items: center; justify-content: center; z-index: 2; box-shadow: 0 0 0 8px rgba(227,6,19,.25); }
+    .fz-app-card { background: ${c.card}; border: 1px solid ${c.border}; border-radius: 12px; padding: 16px; }
+    .fz-qr { width: 110px; height: 110px; background: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #111; font-weight: 700; text-align: center; padding: 8px; }
   `;
 
   const metaLine = (item: any) => {
@@ -1416,24 +1464,13 @@ export default function Home() {
         wrap="nowrap"
         mt={compact ? 8 : 0}
         p={compact ? 0 : "md"}
-        style={
-          compact
-            ? undefined
-            : { border: `1px solid ${c.border}`, borderRadius: 12, background: c.card }
-        }
+        style={compact ? undefined : { border: `1px solid ${c.border}`, borderRadius: 12, background: c.card }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo.jpeg"
           alt="Rahul Swami"
-          style={{
-            width: 50,
-            height: 50,
-            borderRadius: "70%",
-            objectFit: "cover",
-            flexShrink: 0,
-            border: `0px solid ${ACCENT}`,
-          }}
+          style={{ width: 90, height: 90, borderRadius: "70%", objectFit: "cover", flexShrink: 0, border: `0px solid ${ACCENT}` }}
         />
         <Box style={{ minWidth: 0 }}>
           <Text size={compact ? "2xl" : "xl"} fw={900} c={c.text} style={{ lineHeight: 1.2 }}>
@@ -1442,56 +1479,30 @@ export default function Home() {
           <Text size="sm" c={c.sub} style={{ lineHeight: 1.6 }}>
             Breaking News, Trending , Entertainment, sports, Business, police, government, study, crime, technology, political,
           </Text>
+<br />
+
+ <a
+      href="https://whatsapp.com/channel/0029VbFdR5mJJhzSXcOFW43i"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="whatsapp-link"
+      aria-label="Chat on WhatsApp"
+    >
+      <span className="whatsapp-icon">
+        <FaSquareWhatsapp size={92} color="#25D366" />
+      </span>
+
+      <span className="whatsapp-text">
+        <strong>join WhatsApp channel</strong>
+        
+      </span>
+
+     
+    </a>         
         </Box>
       </Group>
     );
   };
-
-  const sectionHeader = (Icon: any, title: string, onMore?: () => void) => (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-      <div
-        className="fz-slant"
-        style={{
-          background: ACCENT,
-          color: "#fff",
-          padding: "8px 34px 8px 14px",
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          fontFamily: HEAD_FONT,
-          fontWeight: 700,
-          fontSize: 20,
-        }}
-      >
-        <Icon size={22} /> {title}
-      </div>
-      <div style={{ flex: 1, height: 1, background: c.border }} />
-      {onMore && (
-        <UnstyledButton onClick={onMore} style={{ color: c.text, fontSize: 13, fontWeight: 700, display: "flex", alignItems: "center", gap: 4 }}>
-          {t("moreStories")} <IconArrowRight size={15} color={ACCENT} />
-        </UnstyledButton>
-      )}
-    </div>
-  );
-
-  const redPill = (label: string, style?: CSSProperties) => (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 6,
-        background: ACCENT,
-        color: "#fff",
-        borderRadius: 999,
-        padding: "6px 16px",
-        fontSize: 13,
-        fontWeight: 700,
-        ...style,
-      }}
-    >
-      {label} <IconArrowRight size={14} />
-    </span>
-  );
 
   const renderTopBar = () => {
     const sep = <span style={{ opacity: 0.35 }}>|</span>;
@@ -1574,8 +1585,8 @@ export default function Home() {
             <Group gap={12} wrap="nowrap">
               <Box
                 style={{
-                  width: 60,
-                  height: 60,
+                  width: 58,
+                  height: 58,
                   borderRadius: "50%",
                   background: ACCENT,
                   color: "#fff",
@@ -1585,16 +1596,16 @@ export default function Home() {
                   boxShadow: "0 0 0 3px #fff, 0 0 0 5px " + ACCENT,
                 }}
               >
-                <IconWorld size={38} stroke={1.6} />
+                <IconWorld size={36} stroke={1.6} />
               </Box>
               <Box>
                 <div
                   className="fz-head"
-                  style={{ fontSize: "clamp(30px, 4.2vw, 50px)", fontWeight: 800, letterSpacing: -2, lineHeight: 1, color: c.text }}
+                  style={{ fontSize: "clamp(28px, 4vw, 46px)", fontWeight: 800, letterSpacing: -2, lineHeight: 1, color: c.text }}
                 >
                   Fastz<span style={{ color: ACCENT }}>live</span>
                 </div>
-                <div className="fz-head" style={{ fontSize: 14, fontWeight: 600, color: c.text, marginTop: 6, whiteSpace: "nowrap" }}>
+                <div className="fz-head" style={{ fontSize: 13, fontWeight: 600, color: c.text, marginTop: 5, whiteSpace: "nowrap" }}>
                   {t("tagline1")} <span style={{ opacity: 0.4, margin: "0 6px" }}>|</span> {t("tagline2")}{" "}
                   <span style={{ opacity: 0.4, margin: "0 6px" }}>|</span> {t("tagline3")}
                 </div>
@@ -1603,15 +1614,12 @@ export default function Home() {
           </UnstyledButton>
 
           <Box visibleFrom="md" style={{ textAlign: "center", flex: 1 }}>
-            <div className="fz-head" style={{ fontSize: "clamp(22px, 2.4vw, 32px)", fontWeight: 800, color: c.text, lineHeight: 1.2 }}>
+            <div className="fz-head" style={{ fontSize: "clamp(20px, 2.2vw, 30px)", fontWeight: 800, color: c.text, lineHeight: 1.2 }}>
               {t("headline")}
             </div>
-            <div className="fz-head" style={{ fontSize: "clamp(15px, 1.5vw, 20px)", fontWeight: 600, color: c.text, marginTop: 2 }}>
+            <div className="fz-head" style={{ fontSize: "clamp(14px, 1.4vw, 18px)", fontWeight: 600, color: c.text, marginTop: 2 }}>
               {t("headlineSub")}
             </div>
-            <svg width="300" height="10" viewBox="0 0 300 10" style={{ marginTop: 2 }}>
-              <path d="M2 8 C 90 2, 210 2, 298 7" stroke={ACCENT} strokeWidth="3" fill="none" strokeLinecap="round" />
-            </svg>
           </Box>
 
           <Box
@@ -1619,21 +1627,21 @@ export default function Home() {
             className="fz-banner"
             style={{
               flexShrink: 0,
-              width: 360,
-              height: 86,
+              width: 340,
+              height: 82,
               background: "linear-gradient(105deg, #e30613 0%, #9d000c 100%)",
               color: "#fff",
-              padding: "10px 24px 10px 70px",
+              padding: "10px 24px 10px 64px",
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
               borderRadius: 8,
             }}
           >
-            <div style={{ fontFamily: "'Dancing Script', cursive", fontWeight: 700, fontSize: 25, lineHeight: 1.1, fontStyle: "italic" }}>
+            <div style={{ fontFamily: "'Dancing Script', cursive", fontWeight: 700, fontSize: 23, lineHeight: 1.1, fontStyle: "italic" }}>
               Fastest News
             </div>
-            <div style={{ fontFamily: "'Dancing Script', cursive", fontWeight: 700, fontSize: 25, lineHeight: 1.1, fontStyle: "italic", paddingLeft: 26 }}>
+            <div style={{ fontFamily: "'Dancing Script', cursive", fontWeight: 700, fontSize: 23, lineHeight: 1.1, fontStyle: "italic", paddingLeft: 24 }}>
               Live Updates
             </div>
           </Box>
@@ -1715,12 +1723,7 @@ export default function Home() {
                 ))}
               </Menu.Dropdown>
             </Menu>
-            <ActionIcon
-              variant="subtle"
-              size="lg"
-              onClick={toggleDarkMode}
-              aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-            >
+            <ActionIcon variant="subtle" size="lg" onClick={toggleDarkMode} aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}>
               {isDarkMode ? <IconSun size={20} color="#f59e0b" /> : <IconMoon size={20} color="#fff" />}
             </ActionIcon>
             <ActionIcon variant="subtle" size="lg" onClick={() => setShowSearch((s) => !s)} aria-label="Search">
@@ -1955,7 +1958,6 @@ export default function Home() {
     </Box>
   );
 
-  // ─── FIXED SocialCard: uses g.title || "social" as key ────────────────────
   const SocialCard = () => (
     <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
       <Text className="fz-head" fw={700} size="lg" c={c.text} mb="sm">
@@ -1999,6 +2001,96 @@ export default function Home() {
       </Stack>
     </Paper>
   );
+
+  // ─── Amar Ujala–style promo card ────────────────────────────────────────
+  const PromoCard = ({ title, sub, cta }: { title: string; sub?: string; cta?: string }) => (
+    <div className="fz-promo">
+      <div className="fz-promo-title">{title}</div>
+      {sub && (
+        <div style={{ fontSize: 13, opacity: 0.9, marginTop: 8, lineHeight: 1.5 }}>{sub}</div>
+      )}
+      {cta && (
+        <div className="fz-promo-pill">
+          {cta} <IconArrowRight size={14} />
+        </div>
+      )}
+    </div>
+  );
+
+  // ─── Weather / temp widget ──────────────────────────────────────────────
+  const WeatherWidget = () => (
+    <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+      <Group justify="space-between" mb="xs">
+        <Text className="fz-head" fw={700} size="sm" c={c.text}>
+          {t("weather")}
+        </Text>
+        <Menu shadow="md" width={200} position="bottom-end">
+          <Menu.Target>
+            <UnstyledButton style={{ fontSize: 12, color: c.sub, display: "flex", alignItems: "center", gap: 4 }}>
+              <IconMapPin size={12} /> {selectedCity.hi || selectedCity.name}
+              <IconChevronDown size={12} />
+            </UnstyledButton>
+          </Menu.Target>
+          <Menu.Dropdown style={{ maxHeight: 300, overflowY: "auto" }}>
+            {WEATHER_CITIES.map((city) => (
+              <Menu.Item
+                key={city.name}
+                onClick={() => setSelectedCity(city)}
+                style={{ fontWeight: selectedCity.name === city.name ? 700 : 400 }}
+              >
+                {selectedLang === "hi" ? `${city.hi} (${city.state})` : city.name}
+              </Menu.Item>
+            ))}
+          </Menu.Dropdown>
+        </Menu>
+      </Group>
+      <Stack align="center" gap={4}>
+        <Text style={{ fontSize: 40, lineHeight: 1 }}>{weatherData ? getWeatherIcon(weatherData.weather_code) : "🌡️"}</Text>
+        <Text fw={800} style={{ fontSize: 32, color: c.text, lineHeight: 1.1 }}>
+          {weatherData ? `${Math.round(weatherData.temperature_2m)}°C` : "--"}
+        </Text>
+        <Text size="sm" c={c.sub}>
+          {weatherData ? getWeatherText(weatherData.weather_code) : ""}
+        </Text>
+        <Group gap={12} mt={6} wrap="wrap" justify="center">
+          <Text size="xs" c={c.sub}>
+            {t("humidity")}: {weatherData?.relative_humidity_2m ?? "--"}%
+          </Text>
+          <Text size="xs" c={c.sub}>
+            {t("wind")}: {weatherData?.wind_speed_10m ?? "--"} km/h
+          </Text>
+        </Group>
+        {lastWeatherUpdate && (
+          <Text size="xs" c={c.sub} mt={4}>
+            {t("updated")}: {lastWeatherUpdate.toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" })}
+          </Text>
+        )}
+      </Stack>
+    </Paper>
+  );
+
+  // ─── Rashifal widget (Amar Ujala style) ─────────────────────────────────
+  const RashifalWidget = () => (
+    <Paper p={0} radius="md" withBorder bg={c.card} style={{ borderColor: c.border, overflow: "hidden" }}>
+      <div className="fz-rashifal" style={{ borderRadius: 0 }}>
+        <Text className="fz-head" fw={800} style={{ fontSize: 20, color: "#fff" }}>
+          {t("rashifal")}
+        </Text>
+        <Text style={{ fontSize: 42, marginTop: 8 }}>🔮</Text>
+        <Text style={{ fontSize: 12, color: "#c7d2fe", marginTop: 6 }}>
+          {now ? now.toLocaleDateString(dateLocale, { day: "2-digit", month: "long", year: "numeric" }) : ""}
+        </Text>
+      </div>
+      <div style={{ padding: 12 }}>
+        <Text size="xs" c={c.sub} lineClamp={2}>
+          {news[0] ? getTitle(news[0]) : ""}
+        </Text>
+      </div>
+    </Paper>
+  );
+
+  // ─── App download card ──────────────────────────────────────────────────
+  
 
   if (loading) {
     return (
@@ -2208,11 +2300,7 @@ export default function Home() {
                       </Text>
 
                       {alsoRead[i] && (
-                        <Box
-                          {...clickable(alsoRead[i])}
-                          className="fz-click"
-                          style={{ margin: "0.4em 0 1.4em" }}
-                        >
+                        <Box {...clickable(alsoRead[i])} className="fz-click" style={{ margin: "0.4em 0 1.4em" }}>
                           <Group gap={10} wrap="nowrap" mb={6}>
                             <Text size="sm" fw={800} c={c.text} className="fz-head" style={{ whiteSpace: "nowrap" }}>
                               {t("alsoRead")}:
@@ -2264,16 +2352,7 @@ export default function Home() {
                     </Title>
                     <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
                       {related.map((n) => (
-                        <Paper
-                          key={getUid(n)}
-                          {...clickable(n)}
-                          className="fz-click"
-                          p="sm"
-                          radius="md"
-                          withBorder
-                          bg={c.card}
-                          style={{ borderColor: c.border }}
-                        >
+                        <Paper key={getUid(n)} {...clickable(n)} className="fz-click" p="sm" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
                           <Group wrap="nowrap" gap="sm" align="flex-start">
                             <NewsImage src={getImageSrc(n)} title={getRawTitle(n)} w={96} h={80} radius={8} letterSize={34} />
                             <Box style={{ minWidth: 0 }}>
@@ -2296,6 +2375,8 @@ export default function Home() {
             <Grid.Col span={{ base: 12, lg: 3.5 }}>
               <div className="fz-side-sticky">
                 <Stack gap="md">
+                  <WeatherWidget />
+
                   <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
                     <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 22, lineHeight: 1.2 }}>
                       {t("latestNews")}
@@ -2305,23 +2386,9 @@ export default function Home() {
                       {latestSide.map((n, i) => (
                         <Box key={getUid(n)}>
                           {i > 0 && <Divider color={c.border} />}
-                          <Group
-                            {...clickable(n)}
-                            className="fz-click"
-                            wrap="nowrap"
-                            gap={10}
-                            align="flex-start"
-                            justify="space-between"
-                            py={10}
-                          >
+                          <Group {...clickable(n)} className="fz-click" wrap="nowrap" gap={10} align="flex-start" justify="space-between" py={10}>
                             <Box style={{ minWidth: 0, flex: 1 }}>
-                              <Text
-                                className="fz-hl fz-head"
-                                fw={700}
-                                lineClamp={4}
-                                c={c.text}
-                                style={{ fontSize: 14.5, lineHeight: 1.45 }}
-                              >
+                              <Text className="fz-hl fz-head" fw={700} lineClamp={4} c={c.text} style={{ fontSize: 14.5, lineHeight: 1.45 }}>
                                 {getTitle(n)}
                               </Text>
                               <Group gap={4} mt={6} wrap="nowrap">
@@ -2381,92 +2448,7 @@ export default function Home() {
     );
   }
 
-  // ═══════════════════════ HOME VIEW ═════════════════════════════════════════
-
-  const renderHero = () => {
-    if (!heroItem) return null;
-    return (
-      <article
-        {...clickable(heroItem)}
-        className="fz-click"
-        style={{ position: "relative", borderRadius: 10, overflow: "hidden", minHeight: 450, background: c.ink }}
-      >
-        <NewsImage
-          src={getImageSrc(heroItem)}
-          title={getRawTitle(heroItem)}
-          h="100%"
-          letterSize="clamp(5rem, 16vw, 10rem)"
-          style={{ position: "absolute", inset: 0 }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: "linear-gradient(to top, rgba(5,8,13,0.96) 0%, rgba(5,8,13,0.6) 42%, rgba(5,8,13,0.05) 80%)",
-          }}
-        />
-        <div style={{ position: "absolute", top: 14, left: 16 }}>
-          <span
-            className="fz-head"
-            style={{ background: ACCENT, color: "#fff", padding: "5px 14px", borderRadius: 4, fontWeight: 700, fontSize: 16 }}
-          >
-            {badgeText(heroItem)}
-          </span>
-        </div>
-        <div style={{ position: "absolute", top: 14, right: 16 }}>
-          <span
-            style={{
-              background: "rgba(10,14,24,0.85)",
-              color: "#fff",
-              padding: "6px 12px",
-              borderRadius: 999,
-              fontWeight: 700,
-              fontSize: 12,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-            }}
-          >
-            <IconStar size={15} color="#f59e0b" fill="#f59e0b" /> {t("topStory")}
-          </span>
-        </div>
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "22px 24px 18px", color: "#fff" }}>
-          <h2
-            className="fz-head fz-hl"
-            style={{
-              fontSize: "clamp(1.5rem, 3vw, 2.5rem)",
-              fontWeight: 800,
-              lineHeight: 1.2,
-              margin: 0,
-              textShadow: "0 2px 12px rgba(0,0,0,0.6)",
-            }}
-          >
-            {getTitle(heroItem)}
-          </h2>
-          <p
-            className="fz-head"
-            style={{
-              margin: "8px 0 0",
-              fontSize: "clamp(0.9rem, 1.5vw, 1.1rem)",
-              lineHeight: 1.5,
-              color: "rgba(255,255,255,0.86)",
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-            }}
-          >
-            {getExcerpt(heroItem).replace(/\n+/g, " ").slice(0, 160)}
-          </p>
-          <Group gap={12} mt={10} wrap="wrap">
-            <Text size="xs" style={{ color: "rgba(255,255,255,0.75)" }}>
-              {fmtDate(heroItem)} · {getTimeAgo(heroItem)}
-            </Text>
-          </Group>
-        </div>
-      </article>
-    );
-  };
+  // ═══════════════════════ HOME VIEW (AMAR UJALA CLONE) ════════════════════
 
   return (
     <Box className="fz-root" bg={c.bg} style={{ minHeight: "100vh" }}>
@@ -2526,377 +2508,277 @@ export default function Home() {
           </Box>
         )}
 
-        <div className="fz-main">
-          <div className="fz-col">
-            {showMain && renderHero()}
+        {/* ── Red banner ad strip (Amar Ujala style) ── */}
+        <Box
+          mb="md"
+          style={{
+            background: "linear-gradient(90deg, #e30613 0%, #b8000c 100%)",
+            color: "#fff",
+            borderRadius: 6,
+            padding: "10px 18px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            overflow: "hidden",
+          }}
+        >
+          <Text className="fz-head" fw={800} style={{ fontSize: 18, color: "#fff" }}>
+            Fastzlive के न्यूज़लेटर से जुड़ें — हर खबर सबसे पहले
+          </Text>
+          <Group gap={8} wrap="nowrap">
+            <Text size="sm" style={{ color: "#ffd7d7" }}>
+              {t("tagline1")} · {t("tagline2")}
+            </Text>
+            <span
+              className="fz-head"
+              style={{ background: "#fff", color: ACCENT, fontWeight: 800, padding: "6px 14px", borderRadius: 4, fontSize: 13 }}
+            >
+              {t("subscribe")}
+            </span>
+          </Group>
+        </Box>
 
-            {showMain && midItems.length > 0 && (
+        {/* ── "आज के मुख्य समाचार" headline ── */}
+        <Box mb="md">
+          <Text className="fz-head" ta="center" style={{ fontSize: 26, fontWeight: 800, color: c.text, lineHeight: 1.3 }}>
+            {t("mainHeadline")}
+          </Text>
+        </Box>
+
+        {/* ── 3-column HERO GRID (Amar Ujala) ── */}
+        <div className="fz-main">
+          {/* 1. LEFT: promo cards + big news */}
+          <div className="fz-col">
+            <PromoCard title="Fastzlive के न्यूज़लेटर से जुड़ें" sub="हर खबर सबसे पहले आपके पास" cta="अभी जुड़ें" />
+
+            <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+              <Group gap={6} mb="sm" wrap="nowrap">
+                <span className="fz-section-tab">{t("bigNews")}</span>
+                <div style={{ flex: 1, height: 2, background: ACCENT, opacity: 0.25 }} />
+              </Group>
+              <Stack gap="sm">
+                {news.slice(0, 4).map((item, idx) => (
+                  <Box key={getUid(item)}>
+                    {idx > 0 && <Divider color={c.border} my="xs" />}
+                    <Group {...clickable(item)} className="fz-click" wrap="nowrap" gap="sm" align="flex-start">
+                      <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} w={84} h={68} radius={6} letterSize={26} />
+                      <Box style={{ minWidth: 0 }}>
+                        <Text className="fz-hl fz-head" fw={700} lineClamp={3} c={c.text} style={{ fontSize: 14.5, lineHeight: 1.35 }}>
+                          {getTitle(item)}
+                        </Text>
+                        <Text size="xs" c={c.sub} mt={4}>
+                          {getTimeAgo(item)}
+                        </Text>
+                      </Box>
+                    </Group>
+                  </Box>
+                ))}
+              </Stack>
+            </Paper>
+          </div>
+
+          {/* 2. CENTER: "बड़ी खबरें" + "देश-विदेश" grid with images */}
+          <div className="fz-col">
+            <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+              <Group gap={6} mb="sm" wrap="nowrap">
+                <span className="fz-section-tab">{t("bigNews")}</span>
+                <div style={{ flex: 1, height: 2, background: ACCENT, opacity: 0.25 }} />
+              </Group>
               <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                {midItems.map((item) => (
-                  <Paper
-                    key={getUid(item)}
-                    {...clickable(item)}
-                    className="fz-click"
-                    p="md"
-                    radius="md"
-                    withBorder
-                    bg={c.card}
-                    style={{ borderColor: c.border }}
-                  >
-                    <Text className="fz-hl fz-head" fw={700} lineClamp={3} c={c.text} style={{ fontSize: 17, lineHeight: 1.4 }}>
+                {news.slice(0, 4).map((item) => (
+                  <Box key={getUid(item)} {...clickable(item)} className="fz-click">
+                    <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} ratio="16 / 10" radius={6} letterSize={36} />
+                    <Text className="fz-hl fz-head" fw={700} mt={8} lineClamp={2} c={c.text} style={{ fontSize: 15, lineHeight: 1.35 }}>
                       {getTitle(item)}
                     </Text>
-                    <Box mt={8}>{metaLine(item)}</Box>
-                  </Paper>
+                  </Box>
                 ))}
               </SimpleGrid>
-            )}
+            </Paper>
 
-            {feedItems.length > 0 && (
-              <Stack gap="md" ref={feedRef}>
-                {pageItems.map((item) => (
-                  <Paper
-                    key={getUid(item)}
-                    {...clickable(item)}
-                    className="fz-click"
-                    p="md"
-                    radius="md"
-                    withBorder
-                    bg={c.card}
-                    style={{ borderColor: c.border }}
-                  >
-                    <div className="fz-row">
-                      <div className="fz-row-img">
-                        <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} ratio="16 / 10" radius={8} letterSize="clamp(1.5rem, 4vw, 2.5rem)" />
-                      </div>
-                      <Box style={{ minWidth: 0, flex: 1 }}>
-                        <Text size="xs" fw={700} c={ACCENT} mb={4}>
-                          {badgeText(item)}
-                        </Text>
-                        <Text className="fz-hl fz-head" fw={700} lineClamp={3} c={c.text} style={{ fontSize: 19, lineHeight: 1.4 }}>
-                          {getTitle(item)}
-                        </Text>
-                        <Text size="sm" c={c.sub} mt={6} lineClamp={2} style={{ lineHeight: 1.6 }}>
-                          {getExcerpt(item).replace(/\n+/g, " ").slice(0, 140)}
-                        </Text>
-                        <Box mt={10}>{metaLine(item)}</Box>
-                      </Box>
-                    </div>
-                  </Paper>
-                ))}
-              </Stack>
-            )}
-
-            {filteredNews.length === 0 && (
-              <Paper p="xl" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-                <Text c={c.sub} ta="center">
-                  {t("noNews")}
-                </Text>
-              </Paper>
-            )}
-
-            {totalPages > 1 && (
-              <Center mt="lg">
-                <Pagination
-                  className="fz-pg"
-                  total={totalPages}
-                  value={currentPage}
-                  onChange={(p) => {
-                    setCurrentPage(p);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  radius="md"
-                />
-              </Center>
-            )}
-
-            {showSections && deshItems.length > 0 && (
-              <Box mt="lg">
-                {sectionHeader(IconFlag, t("countryWorld"), () => goCategory("india"))}
-                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                  {deshItems.map((item) => (
-                    <Paper
-                      key={getUid(item)}
-                      {...clickable(item)}
-                      className="fz-click"
-                      p="sm"
-                      radius="md"
-                      withBorder
-                      bg={c.card}
-                      style={{ borderColor: c.border }}
-                    >
-                      <Group wrap="nowrap" gap="sm" align="flex-start">
-                        <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} w={110} h={84} radius={8} letterSize={30} />
-                        <Box style={{ minWidth: 0 }}>
-                          <Text className="fz-hl fz-head" fw={600} lineClamp={3} c={c.text} style={{ fontSize: 15.5, lineHeight: 1.4 }}>
-                            {getTitle(item)}
-                          </Text>
-                          <Text size="xs" c={c.sub} mt={4}>
-                            {getTimeAgo(item)}
-                          </Text>
-                        </Box>
-                      </Group>
-                    </Paper>
-                  ))}
-                </SimpleGrid>
-              </Box>
-            )}
-
-            {showSections && entItems.length > 0 && (
-              <Box mt="lg">
-                {sectionHeader(IconMovie, t("entertainment"), () => goCategory("entertainment"))}
-                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                  {entItems.map((item) => (
-                    <Paper
-                      key={getUid(item)}
-                      {...clickable(item)}
-                      className="fz-click"
-                      p="sm"
-                      radius="md"
-                      withBorder
-                      bg={c.card}
-                      style={{ borderColor: c.border }}
-                    >
-                      <Group wrap="nowrap" gap="sm" align="flex-start">
-                        <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} w={110} h={84} radius={8} letterSize={30} />
-                        <Box style={{ minWidth: 0 }}>
-                          <Text className="fz-hl fz-head" fw={600} lineClamp={3} c={c.text} style={{ fontSize: 15.5, lineHeight: 1.4 }}>
-                            {getTitle(item)}
-                          </Text>
-                          <Text size="xs" c={c.sub} mt={4}>
-                            {getTimeAgo(item)}
-                          </Text>
-                        </Box>
-                      </Group>
-                    </Paper>
-                  ))}
-                </SimpleGrid>
-              </Box>
-            )}
-          </div>
-
-          <div className="fz-col">
             <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-              <Group gap={8} mb="sm">
-                <IconTrendingUp size={20} color={ACCENT} />
-                <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 20 }}>
-                  {t("popular")}
-                </Text>
+              <Group gap={6} mb="sm" wrap="nowrap">
+                <span className="fz-section-tab">{t("deshVidesh")}</span>
+                <div style={{ flex: 1, height: 2, background: ACCENT, opacity: 0.25 }} />
               </Group>
-              <Stack gap={0}>
-                {popularItems.map((item, i) => (
-                  <Box key={getUid(item)}>
-                    {i > 0 && <Divider color={c.border} />}
-                    <Group {...clickable(item)} className="fz-click" wrap="nowrap" gap={10} align="flex-start" py={10}>
-                      <Text className="fz-head" fw={800} c={ACCENT} style={{ fontSize: 22, lineHeight: 1.2, flexShrink: 0 }}>
-                        {i + 1}
-                      </Text>
-                      <Box style={{ minWidth: 0 }}>
-                        <Text className="fz-hl fz-head" fw={600} lineClamp={3} c={c.text} style={{ fontSize: 14.5, lineHeight: 1.4 }}>
-                          {getTitle(item)}
-                        </Text>
-                        <Text size="xs" c={c.sub} mt={4}>
-                          {getTimeAgo(item)}
-                        </Text>
-                      </Box>
-                    </Group>
+              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                {deshItems.map((item) => (
+                  <Box key={getUid(item)} {...clickable(item)} className="fz-click">
+                    <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} ratio="16 / 10" radius={6} letterSize={36} />
+                    <Text className="fz-hl fz-head" fw={700} mt={8} lineClamp={2} c={c.text} style={{ fontSize: 15, lineHeight: 1.35 }}>
+                      {getTitle(item)}
+                    </Text>
                   </Box>
                 ))}
-              </Stack>
+              </SimpleGrid>
             </Paper>
-
-            <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-              <Group justify="space-between" mb="sm">
-                <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 18 }}>
-                  {t("weather")}
-                </Text>
-                <IconCloud size={22} color={ACCENT} />
-              </Group>
-              {weatherLoading && !weatherData ? (
-                <Center py="md">
-                  <Loader size="sm" color={ACCENT} />
-                </Center>
-              ) : weatherData ? (
-                <>
-                  <Group gap={12} mb="sm" wrap="nowrap">
-                    <span style={{ fontSize: 42 }}>{getWeatherIcon(weatherData.weather_code)}</span>
-                    <Box>
-                      <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 32, lineHeight: 1 }}>
-                        {Math.round(weatherData.temperature_2m)}°C
-                      </Text>
-                      <Text size="sm" c={c.sub}>
-                        {getWeatherText(weatherData.weather_code)}
-                      </Text>
-                    </Box>
-                  </Group>
-                  <SimpleGrid cols={2} spacing="xs">
-                    <Group gap={6} wrap="nowrap">
-                      <IconDroplet size={16} color={BLUE} />
-                      <Text size="xs" c={c.sub}>
-                        {t("humidity")}: {weatherData.relative_humidity_2m}%
-                      </Text>
-                    </Group>
-                    <Group gap={6} wrap="nowrap">
-                      <IconWind size={16} color={BLUE} />
-                      <Text size="xs" c={c.sub}>
-                        {t("wind")}: {Math.round(weatherData.wind_speed_10m)} km/h
-                      </Text>
-                    </Group>
-                    <Group gap={6} wrap="nowrap">
-                      <IconMapPin size={16} color={ACCENT} />
-                      <Text size="xs" c={c.sub}>
-                        {t("feelLike")}: {Math.round(weatherData.apparent_temperature)}°C
-                      </Text>
-                    </Group>
-                    <Group gap={6} wrap="nowrap">
-                      <IconClock size={16} color={c.sub} />
-                      <Text size="xs" c={c.sub}>
-                        {t("updated")}:{" "}
-                        {lastWeatherUpdate
-                          ? lastWeatherUpdate.toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" })
-                          : "--"}
-                      </Text>
-                    </Group>
-                  </SimpleGrid>
-                  <Text size="xs" c={c.sub} mt={8}>
-                    {cityLabel(selectedCity)}
-                  </Text>
-                </>
-              ) : (
-                <Text size="sm" c={c.sub}>
-                  --
-                </Text>
-              )}
-            </Paper>
-
-            <SocialCard />
           </div>
 
+          {/* 3. RIGHT: "टॉप न्यूज़" + weather + e-paper/rashifal + app */}
           <div className="fz-col fz-col3">
             <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-              <Group gap={8} mb="sm">
-                <IconFlame size={20} color={ACCENT} />
-                <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 19 }}>
-                  {t("topNews")}
-                </Text>
+              <Group gap={6} mb="sm" wrap="nowrap">
+                <span className="fz-section-tab">{t("topNewsHi")}</span>
+                <div style={{ flex: 1, height: 2, background: ACCENT, opacity: 0.25 }} />
               </Group>
-              <Stack gap={0}>
-                {trending.map((item, i) => (
+              <Stack gap="sm">
+                {popularItems.slice(0, 5).map((item, idx) => (
                   <Box key={getUid(item)}>
-                    {i > 0 && <Divider color={c.border} />}
-                    <Group {...clickable(item)} className="fz-click" wrap="nowrap" gap={10} align="flex-start" py={10}>
-                      <Box style={{ minWidth: 0, flex: 1 }}>
-                        <Text className="fz-hl fz-head" fw={600} lineClamp={3} c={c.text} style={{ fontSize: 14, lineHeight: 1.4 }}>
-                          {getTitle(item)}
-                        </Text>
-                        <Text size="xs" c={c.sub} mt={4}>
-                          {getTimeAgo(item)}
-                        </Text>
-                      </Box>
-                      <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} w={64} h={54} radius={4} letterSize={22} />
-                    </Group>
+                    {idx > 0 && <Divider color={c.border} my="xs" />}
+                    <Box {...clickable(item)} className="fz-click">
+                      <Text className="fz-hl fz-head" fw={700} lineClamp={2} c={c.text} style={{ fontSize: 15, lineHeight: 1.35 }}>
+                        {getTitle(item)}
+                      </Text>
+                      <Text size="xs" c={c.sub} mt={4}>
+                        {getTimeAgo(item)}
+                      </Text>
+                    </Box>
                   </Box>
                 ))}
               </Stack>
             </Paper>
 
-            <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
-              <Group gap={8} mb="sm">
-                <IconMail size={20} color={ACCENT} />
-                <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 18 }}>
-                  {t("subscribe")}
-                </Text>
-              </Group>
-              {subscribed ? (
-                <Text size="sm" c="green" fw={600}>
-                  {t("subscribed")}
-                </Text>
-              ) : (
-                <>
-                  <TextInput
-                    placeholder={t("emailPlaceholder")}
-                    value={email}
-                    onChange={(e) => setEmail(e.currentTarget.value)}
-                    radius="sm"
-                    mb={8}
-                    styles={{ input: { background: c.input, color: c.text, borderColor: c.border } }}
-                  />
-                  <Button
-                    fullWidth
-                    color="red"
-                    radius="sm"
-                    leftSection={<IconSend size={16} />}
-                    onClick={() => {
-                      if (email.trim()) setSubscribed(true);
-                    }}
-                  >
-                    {t("subscribe")}
-                  </Button>
-                </>
-              )}
-            </Paper>
+            <WeatherWidget />
+
+            <RashifalWidget />
+
+            <PromoCard title={t("epaper")} sub={`${t("tagline1")} · ${t("tagline2")}`} cta={t("viewAll")} />
           </div>
         </div>
 
-        <Box component="footer" mt={40} pt="xl" pb="xl" style={{ borderTop: `1px solid ${c.border}` }}>
-          <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="lg">
-            <Box>
-              <div className="fz-head" style={{ fontSize: 26, fontWeight: 800, color: c.text }}>
-                Fastz<span style={{ color: ACCENT }}>live</span>
-              </div>
-              <Text size="sm" c={c.sub} mt={6} style={{ lineHeight: 1.6 }}>
-                {t("headline")}
-              </Text>
-            </Box>
-            <Box>
-              <Text fw={700} c={c.text} mb={8}>
-                {t("menu")}
-              </Text>
-              <Stack gap={6}>
-                {NAV_ITEMS.slice(0, 5).map(({ key, en, hi }) => (
-                  <UnstyledButton key={key} onClick={() => goCategory(key)} style={{ color: c.sub, fontSize: 14, textAlign: "left" }}>
-                    {selectedLang === "hi" ? hi : en}
-                  </UnstyledButton>
+        {/* ── MAIN NEWS SECTION (Amar Ujala lower grid) ── */}
+        <Box mt="xl">
+          <SimpleGrid cols={{ base: 1, lg: 3 }} spacing="md">
+            {/* Left: "ताज़ा खबरें" vertical list */}
+            <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+              <Group gap={6} mb="sm" wrap="nowrap">
+                <span className="fz-section-tab">{t("latestNews")}</span>
+                <div style={{ flex: 1, height: 2, background: ACCENT, opacity: 0.25 }} />
+              </Group>
+              <Stack gap="sm">
+                {feedItems.slice(0, 6).map((item, idx) => (
+                  <Box key={getUid(item)}>
+                    {idx > 0 && <Divider color={c.border} my="xs" />}
+                    <Box {...clickable(item)} className="fz-click">
+                      <Text className="fz-hl fz-head" fw={700} lineClamp={3} c={c.text} style={{ fontSize: 14.5, lineHeight: 1.35 }}>
+                        {getTitle(item)}
+                      </Text>
+                      <Text size="xs" c={c.sub} mt={4}>
+                        {getTimeAgo(item)}
+                      </Text>
+                    </Box>
+                  </Box>
                 ))}
               </Stack>
-            </Box>
-            <Box>
-              <Text fw={700} c={c.text} mb={8}>
-                {t("follow")}
-              </Text>
-              <Group gap={8} wrap="wrap">
-                {SOCIAL_GROUPS[0].links.map(({ label, href, Icon, color }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: "50%",
-                      background: c.input,
-                      color,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Icon size={18} />
-                  </a>
-                ))}
-              </Group>
-            </Box>
-            <Box>
-              <Text fw={700} c={c.text} mb={8}>
-                {t("contact")}
-              </Text>
-              <Text size="sm" c={c.sub}>
-                {BRAND_NAME} · {t("tagline1")} · {t("tagline2")}
-              </Text>
-            </Box>
+            </Paper>
+
+            {/* Center: featured pollution article with image */}
+            <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+              {news[0] && (
+                <>
+                  <Box {...clickable(news[0])} className="fz-click">
+                    <Text className="fz-hl fz-head" fw={800} c={ACCENT} style={{ fontSize: 22, lineHeight: 1.3 }}>
+                      {t("pollution")}
+                    </Text>
+                    <Text className="fz-head" fw={600} c={c.text} style={{ fontSize: 15, marginTop: 6, lineHeight: 1.5 }}>
+                      {t("pollutionSub")}
+                    </Text>
+                    <Box mt="sm">
+                      <NewsImage src={getImageSrc(news[0])} title={getRawTitle(news[0])} ratio="16 / 9" radius={6} letterSize={44} />
+                    </Box>
+                    <Text size="sm" c={c.readText} mt="sm" style={{ lineHeight: 1.6 }} lineClamp={4}>
+                      {getExcerpt(news[0])}
+                    </Text>
+                  </Box>
+                  <Group justify="space-between" mt="md" align="center">
+                    <Text size="xs" c={c.sub}>
+                      {fmtDate(news[0])}
+                    </Text>
+                    <Text size="xs" c={c.sub}>
+                      {t("online")}
+                    </Text>
+                  </Group>
+                </>
+              )}
+            </Paper>
+
+            {/* Right: "और खबरें" + app download */}
+            <Stack gap="md">
+              <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+                <Group gap={6} mb="sm" wrap="nowrap">
+                  <span className="fz-section-tab">{t("moreNewsHi")}</span>
+                  <div style={{ flex: 1, height: 2, background: ACCENT, opacity: 0.25 }} />
+                </Group>
+                <Stack gap="sm">
+                  {news.slice(5, 10).map((item, idx) => (
+                    <Box key={getUid(item)}>
+                      {idx > 0 && <Divider color={c.border} my="xs" />}
+                      <Box {...clickable(item)} className="fz-click">
+                        <Text className="fz-hl fz-head" fw={700} lineClamp={2} c={c.text} style={{ fontSize: 14.5, lineHeight: 1.35 }}>
+                          {getTitle(item)}
+                        </Text>
+                        <Text size="xs" c={c.sub} mt={4}>
+                          {getTimeAgo(item)}
+                        </Text>
+                      </Box>
+                    </Box>
+                  ))}
+                </Stack>
+              </Paper>
+
+              
+            </Stack>
           </SimpleGrid>
+        </Box>
+
+        {/* ── "लेटेस्ट वीडियो" section ── */}
+        <Box mt="xl">
+          <Group gap={6} mb="md" wrap="nowrap">
+            <span className="fz-section-tab">{t("latestNewsHi")}</span>
+            <div style={{ flex: 1, height: 2, background: ACCENT, opacity: 0.25 }} />
+          </Group>
+          <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
+            {videoItems.map((item) => (
+              <Paper key={getUid(item)} {...clickable(item)} className="fz-click" p="sm" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+                <div className="fz-video-thumb">
+                  <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} ratio="16 / 9" radius={8} letterSize={40} />
+                  <div className="fz-play">
+                    <IconPlayerPlay size={26} color="#fff" fill="#fff" />
+                  </div>
+                </div>
+                <Text className="fz-hl fz-head" fw={700} mt="sm" lineClamp={2} c={c.text} style={{ fontSize: 15, lineHeight: 1.35 }}>
+                  {getTitle(item)}
+                </Text>
+                <Group gap={8} mt={6} wrap="nowrap">
+                  <IconEye size={13} color={c.sub} />
+                  <Text size="xs" c={c.sub}>
+                    {getTimeAgo(item)}
+                  </Text>
+                </Group>
+              </Paper>
+            ))}
+          </SimpleGrid>
+        </Box>
+
+        {/* ── Pagination ── */}
+        {totalPages > 1 && (
+          <Group justify="center" mt="xl">
+            <Pagination
+              total={totalPages}
+              value={currentPage}
+              onChange={(p) => {
+                setCurrentPage(p);
+                feedRef.current?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="fz-pg"
+            />
+          </Group>
+        )}
+
+        {/* ── Footer badge ── */}
+        <Box mt="xl" py="md">
+          <CeoBadge compact />
         </Box>
       </Container>
     </Box>
