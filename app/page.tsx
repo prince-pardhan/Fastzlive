@@ -64,12 +64,11 @@ import {
 } from "@tabler/icons-react";
 import { FaWhatsapp, FaYoutube, FaBloggerB, FaFacebookF, FaTelegramPlane } from "react-icons/fa";
 import { RiTwitterXLine, RiSlideshow3Fill } from "react-icons/ri";
-import { FaSquareFacebook } from "react-icons/fa6";
+import { FaSquareFacebook, FaSquareWhatsapp } from "react-icons/fa6";
 import { BsPinterest, BsSubstack } from "react-icons/bs";
 import { SiRumble } from "react-icons/si";
 import { FaMedium } from "react-icons/fa";
 import { createClient } from "@base44/sdk";
-import { FaSquareWhatsapp } from "react-icons/fa6";
 
 // ─── Base44 sources ─────────────────────────────────────────────────────────
 const BASE44_SOURCES = [
@@ -288,7 +287,6 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     latestNewsHi: "लेटेस्ट वीडियो",
     moreNewsHi: "और खबरें",
     rashifal: "आज का राशिफल",
-    
     khabar: "खबर",
     deshVidesh: "देश-विदेश",
     pollution: "प्रदूषण से मौत का खतरा",
@@ -303,6 +301,18 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     newsUpdate: "न्यूज़ अपडेट",
     newsletter: "न्यूज़लेटर",
     emailPlaceholderHi: "अपना ईमेल दर्ज करें...",
+    allNews: "सभी खबरें",
+    filterByCategory: "श्रेणी से छांटें",
+    page: "पेज",
+    totalNews: "कुल खबरें",
+    searchResults: "खोज परिणाम",
+    clearSearch: "खोज साफ करें",
+    footerAbout: "Fastzlive एक तेज़, भरोसेमंद और सटीक समाचार पोर्टल है। देश-दुनिया की हर बड़ी खबर सबसे पहले आप तक।",
+    footerQuickLinks: "त्वरित लिंक",
+    footerCategories: "श्रेणियाँ",
+    footerFollow: "हमें फॉलो करें",
+    footerRights: "सर्वाधिकार सुरक्षित",
+    footerMade: "Made with ❤️ for India",
   },
   hi: {
     loading: "सभी स्रोतों से समाचार लोड हो रहे हैं...",
@@ -383,7 +393,6 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     latestNewsHi: "लेटेस्ट वीडियो",
     moreNewsHi: "और खबरें",
     rashifal: "आज का राशिफल",
-    
     khabar: "खबर",
     deshVidesh: "देश-विदेश",
     pollution: "प्रदूषण से मौत का खतरा",
@@ -398,6 +407,18 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     newsUpdate: "न्यूज़ अपडेट",
     newsletter: "न्यूज़लेटर",
     emailPlaceholderHi: "अपना ईमेल दर्ज करें...",
+    allNews: "सभी खबरें",
+    filterByCategory: "श्रेणी से छांटें",
+    page: "पेज",
+    totalNews: "कुल खबरें",
+    searchResults: "खोज परिणाम",
+    clearSearch: "खोज साफ करें",
+    footerAbout: "Fastzlive एक तेज़, भरोसेमंद और सटीक समाचार पोर्टल है। देश-दुनिया की हर बड़ी खबर सबसे पहले आप तक।",
+    footerQuickLinks: "त्वरित लिंक",
+    footerCategories: "श्रेणियाँ",
+    footerFollow: "हमें फॉलो करें",
+    footerRights: "सर्वाधिकार सुरक्षित",
+    footerMade: "Made with ❤️ for India",
   },
 };
 
@@ -778,7 +799,7 @@ const SOCIAL_GROUPS = [
       { label: "YouTube", href: "https://www.youtube.com/@Fastzlive", color: "#FF0000", Icon: FaYoutube },
       { label: "Facebook 2", href: "https://www.facebook.com/share/19DnvapDcU/", color: "#1877F2", Icon: FaSquareFacebook },
       { label: "Rumble", href: "https://rumble.com/user/Fastzlive", color: "#FF0000", Icon: SiRumble },
-       { label: "Support", href: "https://buymeacoffee.com/srk016361w", color: "#f59e0b", Icon: RiSlideshow3Fill },
+      { label: "Support", href: "https://buymeacoffee.com/srk016361w", color: "#f59e0b", Icon: RiSlideshow3Fill },
       { label: "Blogger", href: "https://fastzlive.blogspot.com/", color: "#16a34a", Icon: FaBloggerB },
       { label: "Pinterest", href: "https://in.pinterest.com/Fastzlive/_profile/", color: "#E60023", Icon: BsPinterest },
       { label: "Facebook", href: "https://www.facebook.com/share/19eNsgpE4H/", color: "#1877F2", Icon: FaFacebookF },
@@ -1233,6 +1254,10 @@ export default function Home() {
   const trending = news.slice(0, 6);
   const videoItems = news.slice(0, 4);
 
+  // ── ALL-NEWS page buttons (all published news, paginated) ────────────────
+  const allNewsTotalPages = Math.max(1, Math.ceil(news.length / ITEMS_PER_PAGE));
+  const allNewsPageItems = news.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+
   useEffect(() => {
     if (carousel.length < 2) return;
     const id = setInterval(() => setHeroIdx((i) => i + 1), 6000);
@@ -1243,6 +1268,7 @@ export default function Home() {
     ...(showMain ? [...carousel, ...midItems, ...popularItems] : []),
     ...(showSections ? [...deshItems, ...entItems] : []),
     ...pageItems,
+    ...allNewsPageItems,
     ...tickerItems,
     ...trending,
     ...videoItems,
@@ -1424,6 +1450,14 @@ export default function Home() {
     .fz-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: rgba(227,6,19,.92); display: flex; align-items: center; justify-content: center; z-index: 2; box-shadow: 0 0 0 8px rgba(227,6,19,.25); }
     .fz-app-card { background: ${c.card}; border: 1px solid ${c.border}; border-radius: 12px; padding: 16px; }
     .fz-qr { width: 110px; height: 110px; background: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #111; font-weight: 700; text-align: center; padding: 8px; }
+    .fz-pagebtn { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid ${c.border}; background: ${c.card}; color: ${c.text}; font-weight: 700; font-size: 14px; cursor: pointer; transition: all .15s; }
+    .fz-pagebtn:hover { border-color: ${ACCENT}; color: ${ACCENT}; }
+    .fz-pagebtn[data-active="true"] { background: ${ACCENT}; border-color: ${ACCENT}; color: #fff; }
+    .fz-catbtn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid ${c.border}; background: ${c.card}; color: ${c.text}; font-weight: 600; font-size: 13px; cursor: pointer; transition: all .15s; }
+    .fz-catbtn:hover { border-color: ${ACCENT}; color: ${ACCENT}; }
+    .fz-catbtn[data-active="true"] { background: ${ACCENT}; border-color: ${ACCENT}; color: #fff; }
+    .fz-footer-link { color: ${c.sub}; text-decoration: none; font-size: 13.5px; line-height: 2; transition: color .15s; display: block; }
+    .fz-footer-link:hover { color: ${ACCENT}; }
   `;
 
   const metaLine = (item: any) => {
@@ -1470,7 +1504,7 @@ export default function Home() {
         <img
           src="/logo.jpeg"
           alt="Rahul Swami"
-          style={{ width: 90, height: 90, borderRadius: "70%", objectFit: "cover", flexShrink: 0, border: `0px solid ${ACCENT}` }}
+          style={{ width: compact ? 50 : 90, height: compact ? 50 : 90, borderRadius: "70%", objectFit: "cover", flexShrink: 0, border: `0px solid ${ACCENT}` }}
         />
         <Box style={{ minWidth: 0 }}>
           <Text size={compact ? "2xl" : "xl"} fw={900} c={c.text} style={{ lineHeight: 1.2 }}>
@@ -1479,26 +1513,20 @@ export default function Home() {
           <Text size="sm" c={c.sub} style={{ lineHeight: 1.6 }}>
             Breaking News, Trending , Entertainment, sports, Business, police, government, study, crime, technology, political,
           </Text>
-<br />
-
- <a
-      href="https://whatsapp.com/channel/0029VbFdR5mJJhzSXcOFW43i"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="whatsapp-link"
-      aria-label="Chat on WhatsApp"
-    >
-      <span className="whatsapp-icon">
-        <FaSquareWhatsapp size={92} color="#25D366" />
-      </span>
-
-      <span >
-        <strong color="#000000">join WhatsApp channel</strong>
-        
-      </span>
-
-     
-    </a>         
+          <br />
+          <a
+            href="https://whatsapp.com/channel/0029VbFdR5mJJhzSXcOFW43i"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whatsapp-link"
+            aria-label="Chat on WhatsApp"
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
+          >
+            <span className="whatsapp-icon">
+              <FaSquareWhatsapp size={compact ? 28 : 42} color="#25D366" />
+            </span>
+            <strong style={{ color: c.text }}>join WhatsApp channel</strong>
+          </a>
         </Box>
       </Group>
     );
@@ -1733,19 +1761,41 @@ export default function Home() {
         </div>
 
         {showSearch && (
-          <TextInput
-            mt={10}
-            autoFocus
-            placeholder={t("searchPlaceholder")}
-            leftSection={<IconSearch size={16} color={c.sub} />}
-            radius="xl"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.currentTarget.value);
-              if (selectedNews) clearNews();
-            }}
-            styles={{ input: { background: c.input, color: c.text, border: `1px solid ${c.border}` } }}
-          />
+          <Box mt={10}>
+            <Group gap={8} wrap="nowrap">
+              <TextInput
+                style={{ flex: 1 }}
+                autoFocus
+                placeholder={t("searchPlaceholder")}
+                leftSection={<IconSearch size={16} color={c.sub} />}
+                radius="xl"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.currentTarget.value);
+                  if (selectedNews) clearNews();
+                }}
+                styles={{ input: { background: c.input, color: c.text, border: `1px solid ${c.border}` } }}
+              />
+              {searchQuery && (
+                <Button
+                  variant="light"
+                  color="red"
+                  radius="xl"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setShowSearch(false);
+                  }}
+                >
+                  {t("clearSearch")}
+                </Button>
+              )}
+            </Group>
+            {q && (
+              <Text size="xs" c={c.sub} mt={6}>
+                {t("searchResults")}: {filteredNews.length} · {t("totalNews")}: {news.length}
+              </Text>
+            )}
+          </Box>
         )}
       </Container>
     </Box>
@@ -2002,13 +2052,10 @@ export default function Home() {
     </Paper>
   );
 
-  // ─── Amar Ujala–style promo card ────────────────────────────────────────
   const PromoCard = ({ title, sub, cta }: { title: string; sub?: string; cta?: string }) => (
     <div className="fz-promo">
       <div className="fz-promo-title">{title}</div>
-      {sub && (
-        <div style={{ fontSize: 13, opacity: 0.9, marginTop: 8, lineHeight: 1.5 }}>{sub}</div>
-      )}
+      {sub && <div style={{ fontSize: 13, opacity: 0.9, marginTop: 8, lineHeight: 1.5 }}>{sub}</div>}
       {cta && (
         <div className="fz-promo-pill">
           {cta} <IconArrowRight size={14} />
@@ -2017,7 +2064,6 @@ export default function Home() {
     </div>
   );
 
-  // ─── Weather / temp widget ──────────────────────────────────────────────
   const WeatherWidget = () => (
     <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
       <Group justify="space-between" mb="xs">
@@ -2069,7 +2115,6 @@ export default function Home() {
     </Paper>
   );
 
-  // ─── Rashifal widget (Amar Ujala style) ─────────────────────────────────
   const RashifalWidget = () => (
     <Paper p={0} radius="md" withBorder bg={c.card} style={{ borderColor: c.border, overflow: "hidden" }}>
       <div className="fz-rashifal" style={{ borderRadius: 0 }}>
@@ -2089,8 +2134,233 @@ export default function Home() {
     </Paper>
   );
 
-  // ─── App download card ──────────────────────────────────────────────────
-  
+  // ─── Footer ─────────────────────────────────────────────────────────────
+  const renderFooter = () => (
+    <Box component="footer" mt={40} style={{ background: isDarkMode ? "#070b12" : "#0b1220", color: "#e2e8f0" }}>
+      <Container size={1500} px="md" py={36}>
+        <Grid gutter="xl">
+          <Grid.Col span={{ base: 12, md: 4 }}>
+            <Group gap={10} mb="sm" wrap="nowrap">
+              <Box
+                style={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: "50%",
+                  background: ACCENT,
+                  color: "#fff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <IconWorld size={28} stroke={1.6} />
+              </Box>
+              <div>
+                <div className="fz-head" style={{ fontSize: 30, fontWeight: 800, letterSpacing: -1, lineHeight: 1 }}>
+                  Fastz<span style={{ color: ACCENT }}>live</span>
+                </div>
+                <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>
+                  {t("tagline1")} · {t("tagline2")} · {t("tagline3")}
+                </div>
+              </div>
+            </Group>
+            <Text size="sm" style={{ color: "#94a3b8", lineHeight: 1.7 }}>
+              {t("footerAbout")}
+            </Text>
+            <Group gap={10} mt="md" wrap="wrap">
+              {SOCIAL_GROUPS[0].links.slice(0, 6).map(({ label, href, color, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: "50%",
+                    background: "rgba(255,255,255,.08)",
+                    color,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Icon size={17} />
+                </a>
+              ))}
+            </Group>
+          </Grid.Col>
+
+          <Grid.Col span={{ base: 6, md: 2.5 }}>
+            <Text className="fz-head" fw={800} mb="sm" style={{ color: "#fff", fontSize: 17 }}>
+              {t("footerQuickLinks")}
+            </Text>
+            {NAV_ITEMS.slice(0, 7).map((n) => (
+              <UnstyledButton key={n.key} onClick={() => goCategory(n.key)} className="fz-footer-link">
+                {selectedLang === "hi" ? n.hi : n.en}
+              </UnstyledButton>
+            ))}
+          </Grid.Col>
+
+          <Grid.Col span={{ base: 6, md: 2.5 }}>
+            <Text className="fz-head" fw={800} mb="sm" style={{ color: "#fff", fontSize: 17 }}>
+              {t("footerCategories")}
+            </Text>
+            {[...NAV_ITEMS.slice(7), ...EXTRA_CATS].map((n: any) => (
+              <UnstyledButton key={n.key} onClick={() => goCategory(n.key)} className="fz-footer-link">
+                {selectedLang === "hi" ? n.hi : n.en}
+              </UnstyledButton>
+            ))}
+          </Grid.Col>
+
+          <Grid.Col span={{ base: 12, md: 3 }}>
+            <Text className="fz-head" fw={800} mb="sm" style={{ color: "#fff", fontSize: 17 }}>
+              {t("footerFollow")}
+            </Text>
+            <Text size="sm" style={{ color: "#94a3b8", lineHeight: 1.7, marginBottom: 10 }}>
+              {t("yourNewsDesc")}
+            </Text>
+            <Button
+              component="a"
+              href="https://whatsapp.com/channel/0029VbFdR5mJJhzSXcOFW43i"
+              target="_blank"
+              rel="noopener noreferrer"
+              color="green"
+              radius="xl"
+              leftSection={<FaWhatsapp size={18} />}
+              style={{ background: "#25D366" }}
+            >
+              Join WhatsApp Channel
+            </Button>
+          </Grid.Col>
+        </Grid>
+
+        <Divider my="xl" color="rgba(255,255,255,.12)" />
+
+        <Group justify="space-between" wrap="wrap" gap="sm">
+          <Text size="xs" style={{ color: "#94a3b8" }}>
+            © {new Date().getFullYear()} {BRAND_NAME}. {t("footerRights")}.
+          </Text>
+          <Text size="xs" style={{ color: "#94a3b8" }}>
+            {t("footerMade")}
+          </Text>
+        </Group>
+      </Container>
+    </Box>
+  );
+
+  // ─── All-news page buttons (all published news) ─────────────────────────
+  const renderAllNewsPager = () => {
+    const total = allNewsTotalPages;
+    const pages: number[] = [];
+    const maxShow = 7;
+    let start = Math.max(1, currentPage - 3);
+    let end = Math.min(total, start + maxShow - 1);
+    if (end - start + 1 < maxShow) start = Math.max(1, end - maxShow + 1);
+    for (let i = start; i <= end; i++) pages.push(i);
+    return (
+      <Box mt="xl">
+        <Group justify="space-between" mb="sm" wrap="wrap">
+          <Group gap={8} wrap="nowrap">
+            <span className="fz-section-tab">{t("allNews")}</span>
+            <Text size="sm" c={c.sub}>
+              {t("totalNews")}: {news.length}
+            </Text>
+          </Group>
+          <Group gap={6} wrap="wrap">
+            {NAV_ITEMS.map((n) => (
+              <UnstyledButton
+                key={n.key}
+                className="fz-catbtn"
+                data-active={activeCategory === n.key ? "true" : "false"}
+                onClick={() => goCategory(n.key)}
+              >
+                {selectedLang === "hi" ? n.hi : n.en}
+              </UnstyledButton>
+            ))}
+          </Group>
+        </Group>
+
+        <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
+          <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
+            {allNewsPageItems.map((item) => (
+              <Paper
+                key={getUid(item)}
+                {...clickable(item)}
+                className="fz-click"
+                p="sm"
+                radius="md"
+                withBorder
+                bg={c.bg}
+                style={{ borderColor: c.border }}
+              >
+                <NewsImage src={getImageSrc(item)} title={getRawTitle(item)} ratio="16 / 10" radius={6} letterSize={40} />
+                <Text className="fz-hl fz-head" fw={700} mt="sm" lineClamp={3} c={c.text} style={{ fontSize: 16, lineHeight: 1.35 }}>
+                  {getTitle(item)}
+                </Text>
+                <Box mt={8}>{metaLine(item)}</Box>
+              </Paper>
+            ))}
+          </SimpleGrid>
+
+          {news.length === 0 && (
+            <Text size="sm" c={c.sub} ta="center" py="lg">
+              {t("noNews")}
+            </Text>
+          )}
+
+          <Group justify="center" mt="lg" gap={6} wrap="wrap">
+            <button
+              type="button"
+              className="fz-pagebtn"
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              aria-label="Previous page"
+            >
+              <IconChevronLeft size={16} />
+            </button>
+            {start > 1 && (
+              <>
+                <button type="button" className="fz-pagebtn" onClick={() => setCurrentPage(1)}>
+                  1
+                </button>
+                {start > 2 && <span style={{ color: c.sub, padding: "0 4px" }}>…</span>}
+              </>
+            )}
+            {pages.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="fz-pagebtn"
+                data-active={currentPage === p ? "true" : "false"}
+                onClick={() => setCurrentPage(p)}
+              >
+                {p}
+              </button>
+            ))}
+            {end < total && (
+              <>
+                {end < total - 1 && <span style={{ color: c.sub, padding: "0 4px" }}>…</span>}
+                <button type="button" className="fz-pagebtn" onClick={() => setCurrentPage(total)}>
+                  {total}
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="fz-pagebtn"
+              onClick={() => setCurrentPage((p) => Math.min(total, p + 1))}
+              disabled={currentPage === total}
+              aria-label="Next page"
+            >
+              <IconChevronRight size={16} />
+            </button>
+          </Group>
+        </Paper>
+      </Box>
+    );
+  };
 
   if (loading) {
     return (
@@ -2444,11 +2714,13 @@ export default function Home() {
             </Grid.Col>
           </Grid>
         </Container>
+
+        {renderFooter()}
       </Box>
     );
   }
 
-  // ═══════════════════════ HOME VIEW (AMAR UJALA CLONE) ════════════════════
+  // ═══════════════════════ HOME VIEW ═════════════════════════════════════════
 
   return (
     <Box className="fz-root" bg={c.bg} style={{ minHeight: "100vh" }}>
@@ -2508,7 +2780,7 @@ export default function Home() {
           </Box>
         )}
 
-        {/* ── Red banner ad strip (Amar Ujala style) ── */}
+        {/* ── Red banner ad strip ── */}
         <Box
           mb="md"
           style={{
@@ -2526,12 +2798,10 @@ export default function Home() {
           <Text className="fz-head" fw={800} style={{ fontSize: 18, color: "#fff" }}>
             Fastzlive के न्यूज़लेटर से जुड़ें — हर खबर सबसे पहले
           </Text>
-          
           <Group gap={8} wrap="nowrap">
             <Text size="sm" style={{ color: "#ffd7d7" }}>
               {t("tagline1")} · {t("tagline2")}
             </Text>
-            
             <span
               className="fz-head"
               style={{ background: "#fff", color: ACCENT, fontWeight: 800, padding: "6px 14px", borderRadius: 4, fontSize: 13 }}
@@ -2548,29 +2818,25 @@ export default function Home() {
           </Text>
         </Box>
 
-        {/* ── 3-column HERO GRID (Amar Ujala) ── */}
+        {/* ── SEARCH RESULTS BANNER ── */}
+        {q && (
+          <Paper p="md" radius="md" withBorder bg={c.card} mb="md" style={{ borderColor: c.border }}>
+            <Group justify="space-between" wrap="wrap">
+              <Text className="fz-head" fw={800} c={c.text} style={{ fontSize: 18 }}>
+                {t("searchResults")}: “{searchQuery}”
+              </Text>
+              <Text size="sm" c={c.sub}>
+                {filteredNews.length} {t("totalNews")}
+              </Text>
+            </Group>
+          </Paper>
+        )}
+
+        {/* ── 3-column HERO GRID ── */}
         <div className="fz-main">
-          {/* 1. LEFT: promo cards + big news */}
           <div className="fz-col">
-            <PromoCard title="Fastzlive के न्यूज़लेटर से जुड़ें" sub="हर खबर सबसे पहले आपके पास" />
- <a
-      href="https://whatsapp.com/channel/0029VbFdR5mJJhzSXcOFW43i"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="whatsapp-link"
-      aria-label="Chat on WhatsApp"
-    >
-      <span className="whatsapp-icon">
-        <FaSquareWhatsapp size={42} color="#25D366" />
-      </span>
+            <PromoCard title="Fastzlive के न्यूज़लेटर से जुड़ें" sub="हर खबर सबसे पहले आपके पास" cta="अभी जुड़ें" />
 
-      <span >
-        <strong color="#000000">join WhatsApp channel</strong>
-        
-      </span>
-
-     
-    </a>
             <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
               <Group gap={6} mb="sm" wrap="nowrap">
                 <span className="fz-section-tab">{t("bigNews")}</span>
@@ -2597,7 +2863,6 @@ export default function Home() {
             </Paper>
           </div>
 
-          {/* 2. CENTER: "बड़ी खबरें" + "देश-विदेश" grid with images */}
           <div className="fz-col">
             <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
               <Group gap={6} mb="sm" wrap="nowrap">
@@ -2634,7 +2899,6 @@ export default function Home() {
             </Paper>
           </div>
 
-          {/* 3. RIGHT: "टॉप न्यूज़" + weather + e-paper/rashifal + app */}
           <div className="fz-col fz-col3">
             <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
               <Group gap={6} mb="sm" wrap="nowrap">
@@ -2666,10 +2930,9 @@ export default function Home() {
           </div>
         </div>
 
-        {/* ── MAIN NEWS SECTION (Amar Ujala lower grid) ── */}
+        {/* ── MAIN NEWS SECTION ── */}
         <Box mt="xl">
           <SimpleGrid cols={{ base: 1, lg: 3 }} spacing="md">
-            {/* Left: "ताज़ा खबरें" vertical list */}
             <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
               <Group gap={6} mb="sm" wrap="nowrap">
                 <span className="fz-section-tab">{t("latestNews")}</span>
@@ -2692,7 +2955,6 @@ export default function Home() {
               </Stack>
             </Paper>
 
-            {/* Center: featured pollution article with image */}
             <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
               {news[0] && (
                 <>
@@ -2722,7 +2984,6 @@ export default function Home() {
               )}
             </Paper>
 
-            {/* Right: "और खबरें" + app download */}
             <Stack gap="md">
               <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
                 <Group gap={6} mb="sm" wrap="nowrap">
@@ -2745,8 +3006,6 @@ export default function Home() {
                   ))}
                 </Stack>
               </Paper>
-
-              
             </Stack>
           </SimpleGrid>
         </Box>
@@ -2780,25 +3039,11 @@ export default function Home() {
           </SimpleGrid>
         </Box>
 
-        {/* ── Pagination ── */}
-        {totalPages > 1 && (
-          <Group justify="center" mt="xl">
-            <Pagination
-              total={totalPages}
-              value={currentPage}
-              onChange={(p) => {
-                setCurrentPage(p);
-                feedRef.current?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="fz-pg"
-            />
-          </Group>
-        )}
+        {/* ── ALL NEWS pager / category buttons ── */}
+        {renderAllNewsPager()}
 
-        {/* ── Footer badge ── */}
-        <Box mt="xl" py="md">
-          <CeoBadge compact />
-        </Box>
+        {/* ── Footer ── */}
+        {renderFooter()}
       </Container>
     </Box>
   );
