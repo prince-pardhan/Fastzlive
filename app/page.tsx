@@ -2138,7 +2138,7 @@ export default function Home() {
   const renderFooter = () => (
     <Box component="footer" mt={40} style={{ background: isDarkMode ? "#070b12" : "#0b1220", color: "#e2e8f0" }}>
       <Container size={1500} px="md" py={36}>
-        <Grid gutter="xl">
+        <Grid >
           <Grid.Col span={{ base: 12, md: 4 }}>
             <Group gap={10} mb="sm" wrap="nowrap">
               <Box
