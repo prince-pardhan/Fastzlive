@@ -282,7 +282,7 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     followUs: "Follow us",
     byline: "Fastzlive Desk",
     newsBreadcrumb: "News",
-    mainHeadline: "कांग्रेस के सड़क हादसा, निरुपति से लौट रहे नी श्रद्धालुओं की मौत",
+    mainHeadline: "Fastzlive – हर खबर सबसे पहले, सबसे तेज़ और भरोसे के साथ! ",
     bigNews: "बड़ी खबरें",
     topNewsHi: "टॉप न्यूज़",
     latestNewsHi: "लेटेस्ट वीडियो",
@@ -377,7 +377,7 @@ const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     followUs: "फॉलो करें",
     byline: "Fastzlive",
     newsBreadcrumb: "न्यूज़",
-    mainHeadline: "कांग्रेस के सड़क हादसा, निरुपति से लौट रहे नी श्रद्धालुओं की मौत",
+    mainHeadline: "Fastzlive – हर खबर सबसे पहले, सबसे तेज़ और भरोसे के साथ! join WhatsApp channel ",
     bigNews: "बड़ी खबरें",
     topNewsHi: "टॉप न्यूज़",
     latestNewsHi: "लेटेस्ट वीडियो",
@@ -1492,8 +1492,8 @@ export default function Home() {
         <FaSquareWhatsapp size={92} color="#25D366" />
       </span>
 
-      <span className="whatsapp-text">
-        <strong>join WhatsApp channel</strong>
+      <span >
+        <strong color="#000000">join WhatsApp channel</strong>
         
       </span>
 
@@ -2526,10 +2526,12 @@ export default function Home() {
           <Text className="fz-head" fw={800} style={{ fontSize: 18, color: "#fff" }}>
             Fastzlive के न्यूज़लेटर से जुड़ें — हर खबर सबसे पहले
           </Text>
+          
           <Group gap={8} wrap="nowrap">
             <Text size="sm" style={{ color: "#ffd7d7" }}>
               {t("tagline1")} · {t("tagline2")}
             </Text>
+            
             <span
               className="fz-head"
               style={{ background: "#fff", color: ACCENT, fontWeight: 800, padding: "6px 14px", borderRadius: 4, fontSize: 13 }}
@@ -2550,8 +2552,25 @@ export default function Home() {
         <div className="fz-main">
           {/* 1. LEFT: promo cards + big news */}
           <div className="fz-col">
-            <PromoCard title="Fastzlive के न्यूज़लेटर से जुड़ें" sub="हर खबर सबसे पहले आपके पास" cta="अभी जुड़ें" />
+            <PromoCard title="Fastzlive के न्यूज़लेटर से जुड़ें" sub="हर खबर सबसे पहले आपके पास" />
+ <a
+      href="https://whatsapp.com/channel/0029VbFdR5mJJhzSXcOFW43i"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="whatsapp-link"
+      aria-label="Chat on WhatsApp"
+    >
+      <span className="whatsapp-icon">
+        <FaSquareWhatsapp size={42} color="#25D366" />
+      </span>
 
+      <span >
+        <strong color="#000000">join WhatsApp channel</strong>
+        
+      </span>
+
+     
+    </a>
             <Paper p="md" radius="md" withBorder bg={c.card} style={{ borderColor: c.border }}>
               <Group gap={6} mb="sm" wrap="nowrap">
                 <span className="fz-section-tab">{t("bigNews")}</span>
